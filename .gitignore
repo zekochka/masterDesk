@@ -10,3 +10,5 @@ backend/**/appsettings.*.json
 .venv/
 .env
 __pycache__/
+_weekly_output/
+.env
