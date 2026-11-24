@@ -1,0 +1,105 @@
+{
+    "project": "MasterDesk",
+    "period": {
+        "start": "2026-10-15",
+        "end": "2026-11-20"
+    },
+    "metrics": {
+        "created_issues": 40,
+        "closed_issues": 11,
+        "merged_pull_requests": 11,
+        "commits": 28
+    },
+    "completed_tasks": [
+        {
+            "number": 39,
+            "title": "US-15: Нөмір және статус бойынша іздеу"
+        },
+        {
+            "number": 38,
+            "title": "US-14: Құрылғыны клиентке беруді тіркеу"
+        },
+        {
+            "number": 37,
+            "title": "US-13: Беруге дайын деп белгілеу"
+        },
+        {
+            "number": 36,
+            "title": "US-12: Жөндеу жазбасын толықтыру"
+        },
+        {
+            "number": 35,
+            "title": "US-11: Тапсырыс статусын өзгерту"
+        },
+        {
+            "number": 34,
+            "title": "US-10: Бағаның келісілгенін белгілеу"
+        },
+        {
+            "number": 33,
+            "title": "US-09: Алдын ала жөндеу бағасын көрсету"
+        },
+        {
+            "number": 32,
+            "title": "US-08: Диагностика қорытындысын енгізу"
+        },
+        {
+            "number": 31,
+            "title": "US-07: Шеберді тағайындау"
+        },
+        {
+            "number": 30,
+            "title": "US-06: Тапсырыстар тізімін көру"
+        },
+        {
+            "number": 29,
+            "title": "US-05: Жөндеу тапсырысын ашу"
+        }
+    ],
+    "merged_pull_requests": [
+        {
+            "number": 51,
+            "title": "feat: new"
+        },
+        {
+            "number": 50,
+            "title": "docs: add LZ11 testing UAT and incident analysis"
+        },
+        {
+            "number": 49,
+            "title": "ci: add frontend pipeline"
+        },
+        {
+            "number": 48,
+            "title": "fix: new ux/ui"
+        },
+        {
+            "number": 47,
+            "title": "feat: frontend"
+        },
+        {
+            "number": 46,
+            "title": "docs: add LZ8 SoW SLA and budget"
+        },
+        {
+            "number": 45,
+            "title": "docs: add LZ7 risk management and security analysis"
+        },
+        {
+            "number": 24,
+            "title": "docs: add MasterDesk LZ4 requirements and story map"
+        },
+        {
+            "number": 23,
+            "title": "docs: add LZ3 business case and financial model"
+        },
+        {
+            "number": 22,
+            "title": "docs: complete MasterDesk LZ2 materials"
+        },
+        {
+            "number": 1,
+            "title": "docs: initialize project structure"
+        }
+    ]
+}

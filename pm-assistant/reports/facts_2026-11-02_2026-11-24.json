@@ -1,0 +1,36 @@
+{
+    "project": "MasterDesk",
+    "period": {
+        "start": "2026-11-02",
+        "end": "2026-11-24"
+    },
+    "metrics": {
+        "created_issues": 0,
+        "closed_issues": 0,
+        "merged_pull_requests": 5,
+        "commits": 13
+    },
+    "completed_tasks": [],
+    "merged_pull_requests": [
+        {
+            "number": 52,
+            "title": "Md 02 backend"
+        },
+        {
+            "number": 51,
+            "title": "feat: new"
+        },
+        {
+            "number": 50,
+            "title": "docs: add LZ11 testing UAT and incident analysis"
+        },
+        {
+            "number": 49,
+            "title": "ci: add frontend pipeline"
+        },
+        {
+            "number": 48,
+            "title": "fix: new ux/ui"
+        }
+    ]
+}

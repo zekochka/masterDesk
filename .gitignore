@@ -7,3 +7,6 @@ frontend/.test-tmp/
 .env
 .env.*
 backend/**/appsettings.*.json
+.venv/
+.env
+__pycache__/

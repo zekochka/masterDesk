@@ -1,0 +1,75 @@
+name: MasterDesk AI Weekly Report
+
+on:
+  schedule:
+    - cron: '0 10 * * 5'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+  actions: read
+
+concurrency:
+  group: masterdesk-pm-weekly
+  cancel-in-progress: false
+
+jobs:
+  weekly-report:
+    if: ${{ github.event.repository.private == true && github.ref == 'refs/heads/main' }}
+    runs-on: [self-hosted, Windows, x64, pm-assistant]
+    timeout-minutes: 30
+    env:
+      PYTHONUTF8: '1'
+      PM_REPORT_DIR: ${{ runner.temp }}/masterdesk-weekly-${{ github.run_id }}-${{ github.run_attempt }}
+      PM_VENV: ${{ runner.temp }}/masterdesk-venv-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Check LM Studio
+        shell: powershell
+        run: |
+          $response = Invoke-RestMethod -Uri 'http://127.0.0.1:1234/v1/models' -TimeoutSec 15
+          if (!$response.data) { throw 'Load Qwen in LM Studio first.' }
+
+      - name: Prepare Python environment
+        shell: powershell
+        run: |
+          python --version
+          if ($LASTEXITCODE -ne 0) { throw 'Python must be available in PATH on the runner.' }
+          python -m venv "$env:PM_VENV"
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          & "$env:PM_VENV\Scripts\python.exe" -m pip install -r pm-assistant/requirements-weekly.txt
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - name: Collect data and generate report
+        shell: powershell
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          & "$env:PM_VENV\Scripts\python.exe" pm-assistant/weekly_status.py
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          $reports = @(Get-ChildItem -Path "$env:PM_REPORT_DIR" -Filter 'report_*_v3.md' -File)
+          if ($reports.Count -ne 1 -or $reports[0].Length -eq 0) { throw 'Expected one nonempty report.' }
+
+      - name: Upload report for PM review
+        uses: actions/upload-artifact@v4
+        with:
+          name: masterdesk-weekly-report
+          path: ${{ env.PM_REPORT_DIR }}/report_*_v3.md
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Clean temporary data
+        if: ${{ always() }}
+        shell: powershell
+        run: |
+          foreach ($p in @($env:PM_REPORT_DIR, $env:PM_VENV)) {
+            if ($p -and (Test-Path -LiteralPath $p)) {
+              Remove-Item -LiteralPath $p -Recurse -Force
+            }
+          }
