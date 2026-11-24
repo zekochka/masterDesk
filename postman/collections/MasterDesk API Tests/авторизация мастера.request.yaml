@@ -1,0 +1,13 @@
+$kind: http-request
+url: http://localhost:5000/api/auth/login
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"login\": \"demo-master\",\r
+
+    \  \"password\": \"Test123!\"\r
+
+    }"
+order: 6000

@@ -1,0 +1,61 @@
+$kind: http-request
+url: http://localhost:5000/api/requests
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"deviceType\": \"Компьютер\",\r
+
+    \  \"brandModel\": \"MSI\",\r
+
+    \  \"description\": \"Не включается\",\r
+
+    \  \"contactPhone\": \"87001234567\",\r
+
+    \  \"comment\": \"Проверка через Postman\"\r
+
+    }"
+auth:
+  type: bearer
+  credentials:
+    token: "{{token}}"
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"Заявка создана - 201\", () => {\r
+
+      \    pm.response.to.have.status(201);\r
+
+      });\r
+
+      \r
+
+      pm.test(\"Ответ содержит ID\", () => {\r
+
+      \    pm.expect(pm.response.json()).to.have.property(\"id\");\r
+
+      });\r
+
+      \r
+
+      pm.test(\"Ответ быстрее 1000 мс\", () => {\r
+
+      \    pm.expect(pm.response.responseTime).to.be.below(1000);\r
+
+      });\r
+
+      \r
+
+      if (pm.response.code === 201) {\r
+
+      \    pm.collectionVariables.set(\r
+
+      \        \"requestId\",\r
+
+      \        pm.response.json().id\r
+
+      \    );\r
+
+      }"
+    language: text/javascript
+order: 3000
