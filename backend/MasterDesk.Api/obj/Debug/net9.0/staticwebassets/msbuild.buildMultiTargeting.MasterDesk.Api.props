@@ -1,0 +1,3 @@
+﻿<Project>
+  <Import Project="..\build\MasterDesk.Api.props" />
+</Project>
