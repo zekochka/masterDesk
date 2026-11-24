@@ -22,9 +22,16 @@ jobs:
     timeout-minutes: 30
     env:
       PYTHONUTF8: '1'
-      PM_REPORT_DIR: ${{ runner.temp }}/masterdesk-weekly-${{ github.run_id }}-${{ github.run_attempt }}
-      PM_VENV: ${{ runner.temp }}/masterdesk-venv-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
+      - name: Initialize temporary paths
+        shell: powershell
+        run: |
+          $suffix = "$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT"
+          $reportDir = Join-Path $env:RUNNER_TEMP "masterdesk-weekly-$suffix"
+          $venvDir = Join-Path $env:RUNNER_TEMP "masterdesk-venv-$suffix"
+          "PM_REPORT_DIR=$reportDir" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "PM_VENV=$venvDir" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
       - name: Checkout repository
         uses: actions/checkout@v6
         with:
