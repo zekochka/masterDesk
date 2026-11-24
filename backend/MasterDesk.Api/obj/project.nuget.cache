@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "D7uxTYTsI1E=",
+  "dgSpecHash": "L5L619KQqik=",
   "success": true,
-  "projectFilePath": "C:\\Users\\hakot\\MyProjects\\it_management\\masterDesk\\backend\\MasterDesk.Api\\MasterDesk.Api.csproj",
+  "projectFilePath": "c:\\Users\\hakot\\MyProjects\\it_management\\masterDesk\\backend\\MasterDesk.Api\\MasterDesk.Api.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\hakot\\.nuget\\packages\\humanizer.core\\2.14.1\\humanizer.core.2.14.1.nupkg.sha512",
     "C:\\Users\\hakot\\.nuget\\packages\\microsoft.aspnetcore.authentication.jwtbearer\\9.0.1\\microsoft.aspnetcore.authentication.jwtbearer.9.0.1.nupkg.sha512",
