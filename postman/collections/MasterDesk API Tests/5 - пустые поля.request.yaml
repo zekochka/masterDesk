@@ -1,0 +1,21 @@
+$kind: http-request
+url: http://localhost:5000/api/requests
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"deviceType\": \"\",\r
+
+    \  \"brandModel\": \"\",\r
+
+    \  \"description\": \"\",\r
+
+    \  \"contactPhone\": \"\"\r
+
+    }"
+auth:
+  type: bearer
+  credentials:
+    token: "{{token}}"
+order: 5000
