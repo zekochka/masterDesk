@@ -1,20 +1,59 @@
-<div class="page-heading"><div><span class="eyebrow">ОБРАЩЕНИЕ В СЕРВИС</span><h1>Создать заявку</h1><p>Расскажите о технике и проблеме. Мы свяжемся с вами по указанному номеру.</p></div></div>
+<div class="page-heading">
+  <div>
+    <h1>Создать заявку</h1>
+    <p>Расскажите о технике и проблеме. Мы свяжемся с вами по указанному номеру.</p>
+  </div>
+</div>
+
 <form class="form-panel" [formGroup]="form" (ngSubmit)="submit()" novalidate>
   <div class="form-grid">
-    <div class="field"><label for="deviceType">Тип устройства <span class="required">*</span></label>
-      <select id="deviceType" formControlName="deviceType"><option value="">Выберите тип</option>@for (type of deviceTypes; track type) { <option [value]="type">{{ type }}</option> }</select>
-      @if (form.controls.deviceType.touched && form.controls.deviceType.invalid) { <span class="field-error">Выберите тип устройства</span> }
+    <div class="field">
+      <label for="deviceType">Тип устройства <span class="required">*</span></label>
+      <select id="deviceType" formControlName="deviceType">
+        <option value="">Выберите тип</option>
+        @for (type of deviceTypes; track type) {
+          <option [value]="type">{{ type }}</option>
+        }
+      </select>
+      @if (form.controls.deviceType.touched && form.controls.deviceType.invalid) {
+        <span class="field-error">Выберите тип устройства</span>
+      }
     </div>
-    <div class="field"><label for="brandModel">Производитель и модель <span class="required">*</span></label><input id="brandModel" formControlName="brandModel" placeholder="Например, Lenovo ThinkPad T14">
-      @if (form.controls.brandModel.touched && form.controls.brandModel.invalid) { <span class="field-error">Укажите производителя и модель</span> }
+
+    <div class="field">
+      <label for="brandModel">Производитель и модель <span class="required">*</span></label>
+      <input id="brandModel" formControlName="brandModel" placeholder="Например, Lenovo ThinkPad T14">
+      @if (form.controls.brandModel.touched && form.controls.brandModel.invalid) {
+        <span class="field-error">Укажите производителя и модель</span>
+      }
     </div>
-    <div class="field field-full"><label for="problem">Описание проблемы <span class="required">*</span></label><textarea id="problem" formControlName="problem" rows="4" placeholder="Что случилось с устройством?"></textarea>
-      @if (form.controls.problem.touched && form.controls.problem.invalid) { <span class="field-error">Опишите проблему</span> }
+
+    <div class="field field-full">
+      <label for="problem">Описание проблемы <span class="required">*</span></label>
+      <textarea id="problem" formControlName="problem" rows="4" placeholder="Что случилось с устройством?"></textarea>
+      @if (form.controls.problem.touched && form.controls.problem.invalid) {
+        <span class="field-error">Опишите проблему</span>
+      }
     </div>
-    <div class="field"><label for="phone">Контактный номер телефона <span class="required">*</span></label><input id="phone" formControlName="phone" type="tel" autocomplete="tel" placeholder="+7 700 000 00 00">
-      @if (form.controls.phone.touched && form.controls.phone.invalid) { <span class="field-error">Введите номер телефона (не менее 10 цифр)</span> }
+
+    <div class="field field-full">
+      <label for="phone">Контактный номер телефона <span class="required">*</span></label>
+      <input id="phone" formControlName="phone" type="tel" autocomplete="tel" placeholder="+7 700 000 00 00">
+      @if (form.controls.phone.touched && form.controls.phone.invalid) {
+        <span class="field-error">Введите номер телефона (не менее 10 цифр)</span>
+      }
     </div>
-    <div class="field field-full"><label for="comment">Дополнительный комментарий <span class="optional">необязательно</span></label><textarea id="comment" formControlName="comment" rows="3" placeholder="Удобное время для звонка или другие детали"></textarea></div>
+
+    <div class="field field-full">
+      <label for="comment">Дополнительный комментарий <span class="optional">необязательно</span></label>
+      <textarea id="comment" formControlName="comment" rows="3" placeholder="Удобное время для звонка или другие детали"></textarea>
+    </div>
   </div>
-  <div class="form-actions"><a class="button button-secondary" routerLink="/requests/my">Мои заявки</a><button class="button button-primary" type="submit" [disabled]="saving()">{{ saving() ? 'Отправка…' : 'Отправить заявку' }}</button></div>
+
+  <div class="form-actions">
+    <a class="button button-secondary" routerLink="/requests/my">Мои заявки</a>
+    <button class="button button-primary" type="submit" [disabled]="saving()">
+      {{ saving() ? 'Отправка…' : 'Отправить заявку' }}
+    </button>
+  </div>
 </form>

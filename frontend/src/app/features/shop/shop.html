@@ -1,28 +1,126 @@
-<div class="page-heading"><div><span class="eyebrow">КАТАЛОГ</span><h1>Магазин</h1><p>Примеры новой и восстановленной техники. Товары и цены показаны для демонстрации.</p></div></div>
+<div class="page-heading">
+  <div>
+    <h1>Магазин</h1>
+    <p>Примеры новой и восстановленной техники. Товары и цены показаны для демонстрации.</p>
+  </div>
+  <span class="shop-count-pill">{{ products().length }} из {{ totalCount }}</span>
+</div>
+
 <div class="catalog-filters">
-  <div class="category-list" aria-label="Категории товаров">
+  <div class="category-list" role="group" aria-label="Категории товаров">
     @for (item of categories; track item) {
-      <button type="button" [class.selected]="category() === item" [attr.aria-pressed]="category() === item" (click)="category.set(item)">{{ item }}</button>
+      <button
+        type="button"
+        [class.selected]="category() === item"
+        [attr.aria-pressed]="category() === item"
+        (click)="setCategory(item)">
+        {{ item }}
+      </button>
     }
   </div>
-  <label class="condition-select">Состояние
-    <select [value]="condition()" (change)="setCondition($any($event.target).value)">
-      @for (item of conditions; track item.value) { <option [value]="item.value">{{ item.label }}</option> }
-    </select>
-  </label>
+
+  <div class="segmented-control" role="group" aria-label="Состояние товара">
+    @for (item of conditions; track item.value) {
+      <button
+        type="button"
+        [class.selected]="condition() === item.value"
+        [attr.aria-pressed]="condition() === item.value"
+        (click)="setCondition(item.value)">
+        {{ item.label }}
+      </button>
+    }
+  </div>
 </div>
+
 @if (products().length) {
   <div class="product-grid">
     @for (product of products(); track product.id) {
       <article class="product-card">
-        <div class="product-image"><img [src]="product.imageUrl" [alt]="product.name" loading="lazy"></div>
-        <div class="product-info"><span class="product-category">{{ product.category }}</span><h2>{{ product.name }}</h2><p>{{ product.specs }}</p>
-          <span class="condition-tag">{{ product.condition === 'new' ? 'Новый' : 'Восстановленный' }}</span>
-          <strong class="product-price">{{ formatMoney(product.price) }}</strong>
+        <button
+          class="product-card-media-trigger"
+          type="button"
+          [attr.aria-label]="'Подробнее о ' + product.name"
+          (click)="openQuickView(product)">
+          <div class="product-image">
+            <img [src]="product.imageUrl" [alt]="product.name" loading="lazy">
+          </div>
+        </button>
+
+        <div class="product-info">
+          <div class="product-top-meta">
+            <span class="product-category">{{ product.category }}</span>
+            <span class="condition-tag" [class.condition-new]="product.condition === 'new'">
+              {{ product.condition === 'new' ? 'Новый' : 'Восстановленный' }}
+            </span>
+          </div>
+
+          <h2>{{ product.name }}</h2>
+          <p>{{ product.specs }}</p>
+
+          <div class="product-footer">
+            <strong class="product-price">{{ formatMoney(product.price) }}</strong>
+            <button class="product-quick-btn" type="button" (click)="openQuickView(product)">
+              Подробнее
+            </button>
+          </div>
         </div>
       </article>
     }
   </div>
 } @else {
-  <div class="empty-state">В этой категории пока нет примеров товаров. Попробуйте другой фильтр.</div>
+  <div class="empty-state">
+    <h2>Товары не найдены</h2>
+    <p>По выбранным фильтрам ничего не найдено. Сбросьте фильтры, чтобы увидеть весь каталог.</p>
+    <button class="button button-secondary" type="button" (click)="resetFilters()">Сбросить фильтры</button>
+  </div>
+}
+
+@if (selectedProduct(); as product) {
+  <div class="drawer-backdrop" (click)="closeQuickView()">
+    <aside
+      class="quick-view-drawer"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="quick-view-title"
+      (click)="$event.stopPropagation()">
+      <div class="drawer-header">
+        <span class="drawer-kicker">{{ product.category }}</span>
+        <button class="drawer-close" type="button" aria-label="Закрыть просмотр" (click)="closeQuickView()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="drawer-body">
+        <div class="drawer-image-stage">
+          <img [src]="product.imageUrl" [alt]="product.name">
+        </div>
+
+        <div class="drawer-title-row">
+          <span class="condition-tag" [class.condition-new]="product.condition === 'new'">
+            {{ product.condition === 'new' ? 'Новый' : 'Восстановленный' }}
+          </span>
+          <h2 id="quick-view-title">{{ product.name }}</h2>
+          <strong class="drawer-price">{{ formatMoney(product.price) }}</strong>
+        </div>
+
+        <div class="drawer-section">
+          <h3>Характеристики</h3>
+          <ul class="drawer-specs">
+            @for (spec of selectedSpecs(); track spec) {
+              <li>{{ spec }}</li>
+            }
+          </ul>
+        </div>
+
+        <p class="drawer-note">
+          Демонстрационный каталог MasterDesk. Цены и наличие приведены для ознакомления.
+        </p>
+      </div>
+
+      <div class="drawer-footer">
+        <button class="button button-secondary" type="button" (click)="closeQuickView()">Закрыть</button>
+        <a class="button button-primary" routerLink="/requests/new" (click)="closeQuickView()">Заказать настройку</a>
+      </div>
+    </aside>
+  </div>
 }

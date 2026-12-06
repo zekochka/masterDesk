@@ -1,37 +1,87 @@
-<div class="page-heading"><div><span class="eyebrow">ЛИЧНЫЙ КАБИНЕТ</span>
-  <h1>{{ mode === 'available' ? 'Новые заявки' : mode === 'assigned' ? 'Мои ремонты' : 'Мои заявки' }}</h1>
-  <p>{{ mode === 'available' ? 'Обращения, которые ещё не принял мастер.' : mode === 'assigned' ? 'Заявки, принятые вами в работу.' : 'История ваших обращений в сервисный центр.' }}</p>
+<div class="page-heading">
+  <div>
+    <h1>{{ mode === 'available' ? 'Новые заявки' : mode === 'assigned' ? 'Мои ремонты' : 'Мои заявки' }}</h1>
+    <p>{{ mode === 'available' ? 'Обращения клиентов, ожидающие принятия в работу.' : mode === 'assigned' ? 'Заявки, принятые вами в работу.' : 'История ваших обращений в сервисный центр.' }}</p>
+  </div>
+  @if (mode === 'mine') {
+    <a class="button button-primary" routerLink="/requests/new">Создать заявку</a>
+  } @else {
+    <button class="button button-secondary" type="button" (click)="reload()">Обновить</button>
+  }
 </div>
-  @if (mode === 'mine') { <a class="button button-primary" routerLink="/requests/new">Создать заявку</a> }
-  @else { <button class="button button-secondary" type="button" (click)="reload()">Обновить</button> }
-</div>
+
 @if (loading()) {
-  <div class="empty-state">Загрузка заявок…</div>
+  <div class="skeleton-list" aria-busy="true" aria-label="Загрузка заявок">
+    @for (item of [1, 2, 3]; track item) {
+      <div class="skeleton-card"></div>
+    }
+  </div>
 } @else if (error()) {
-  <div class="empty-state"><p role="alert">{{ error() }}</p><button class="button button-secondary" type="button" (click)="reload()">Повторить</button></div>
+  <div class="empty-state">
+    <h2>Не удалось загрузить заявки</h2>
+    <p role="alert">{{ error() }}</p>
+    <button class="button button-secondary" type="button" (click)="reload()">Повторить</button>
+  </div>
 } @else if (items().length) {
   <div class="request-list">
     @for (item of items(); track item.id) {
       <article class="request-card">
-        <div class="request-main">
-          <div class="request-meta"><strong>{{ item.requestNumber }}</strong><span>Создана: {{ formatDateTime(item.createdAt) }}</span></div>
-          <h2>{{ item.deviceType }} · {{ item.brandModel }}</h2><p>{{ item.description }}</p>
-          @if (item.acceptedAt) { <p class="request-date">Принята: {{ formatDateTime(item.acceptedAt) }}</p> }
-          @if (item.completedAt) { <p class="request-date">Завершена: {{ formatDateTime(item.completedAt) }}</p> }
-          @if (mode === 'available') { <p class="request-date">Контакт: {{ item.contactPhone }}</p> }
-          @if (mode === 'assigned' && item.status === 'accepted') {
-            <button class="button button-primary request-action" type="button" [disabled]="busyId() === item.id" (click)="act(item.id)">Завершить ремонт</button>
-          }
-          @if (mode === 'available') {
-            <button class="button button-primary request-action" type="button" [disabled]="busyId() === item.id" (click)="act(item.id)">Принять</button>
+        <div class="request-header">
+          <div class="request-meta">
+            <span class="request-number">{{ item.requestNumber }}</span>
+            <span>Создана {{ formatDateTime(item.createdAt) }}</span>
+          </div>
+          <span class="request-status status-{{ item.status }}">
+            <span class="status-dot" aria-hidden="true"></span>
+            {{ statusLabels[item.status] }}
+          </span>
+        </div>
+
+        <div class="request-body">
+          <h2>{{ item.deviceType }} · {{ item.brandModel }}</h2>
+          <p>{{ item.description }}</p>
+          @if (item.comment) {
+            <p class="request-comment">Комментарий: {{ item.comment }}</p>
           }
         </div>
-        <span class="request-status status-{{ item.status }}">{{ statusLabels[item.status] }}</span>
+
+        @if (item.acceptedAt || item.completedAt || mode === 'available' || (mode === 'assigned' && item.status === 'accepted')) {
+          <div class="request-footer">
+            <div class="request-timeline">
+              @if (item.acceptedAt) {
+                <span>Принята: {{ formatDateTime(item.acceptedAt) }}</span>
+              }
+              @if (item.completedAt) {
+                <span>Завершена: {{ formatDateTime(item.completedAt) }}</span>
+              }
+              @if (mode === 'available') {
+                <span>Контакт: {{ item.contactPhone }}</span>
+              }
+            </div>
+
+            @if (mode === 'assigned' && item.status === 'accepted') {
+              <button class="button button-primary" type="button" [disabled]="busyId() === item.id" (click)="act(item.id)">
+                {{ busyId() === item.id ? 'Завершение…' : 'Завершить ремонт' }}
+              </button>
+            }
+            @if (mode === 'available') {
+              <button class="button button-primary" type="button" [disabled]="busyId() === item.id" (click)="act(item.id)">
+                {{ busyId() === item.id ? 'Принятие…' : 'Принять в работу' }}
+              </button>
+            }
+          </div>
+        }
       </article>
     }
   </div>
 } @else {
-  <div class="empty-state"><h2>{{ mode === 'available' ? 'Новых заявок нет' : mode === 'assigned' ? 'Принятых заявок нет' : 'Заявок пока нет' }}</h2>
-    @if (mode === 'mine') { <p>Опишите проблему с техникой, и ваша заявка появится здесь.</p><a class="button button-primary" routerLink="/requests/new">Оставить заявку</a> }
+  <div class="empty-state">
+    <h2>{{ mode === 'available' ? 'Новых заявок нет' : mode === 'assigned' ? 'Принятых заявок нет' : 'Заявок пока нет' }}</h2>
+    @if (mode === 'mine') {
+      <p>Опишите проблему с техникой, и ваша заявка появится здесь.</p>
+      <a class="button button-primary" routerLink="/requests/new">Оставить заявку</a>
+    } @else {
+      <p>Когда появятся подходящие обращения, они отобразятся в этом списке.</p>
+    }
   </div>
 }

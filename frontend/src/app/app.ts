@@ -18,6 +18,12 @@ export class App {
   readonly menuOpen = signal(false);
   readonly requestsOpen = signal(this.router.url.startsWith('/requests'));
   readonly path = signal(this.router.url);
+  readonly initials = computed(() => {
+    const name = this.auth.displayName().trim();
+    if (!name) return 'U';
+    const parts = name.split(/\s+/);
+    return parts.length >= 2 ? `${parts[0][0]}${parts[1][0]}` : name.slice(0, 2);
+  });
   readonly section = computed(() => {
     const path = this.path();
     if (path.startsWith('/shop')) return 'Магазин';
