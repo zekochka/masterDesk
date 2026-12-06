@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("MasterDesk.Api")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+0242b58c1de83a33d07c477e5397e960e748a5df")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+dee5ad30ceea7d86540d4ffa34630f7f334eea75")]
 [assembly: System.Reflection.AssemblyProductAttribute("MasterDesk.Api")]
 [assembly: System.Reflection.AssemblyTitleAttribute("MasterDesk.Api")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
