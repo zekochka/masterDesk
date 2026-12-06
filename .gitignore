@@ -1,9 +1,9 @@
 backend/**/bin/
 backend/**/obj/
-tests/**/bin/
-tests/**/obj/
+backend/tests/**/bin/
+backend/tests/**/obj/
 frontend/.test-tmp/
-.test-tmp/
+backend/tests/.test-tmp/
 .env
 .env.*
 backend/**/appsettings.*.json
