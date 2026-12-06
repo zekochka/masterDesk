@@ -50,7 +50,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Python must be available in PATH on the runner.' }
           python -m venv "$env:PM_VENV"
           if ($LASTEXITCODE -ne 0) { exit 1 }
-          & "$env:PM_VENV\Scripts\python.exe" -m pip install -r pm-assistant/requirements-weekly.txt
+          & "$env:PM_VENV\Scripts\python.exe" -m pip install -r lz/lz13/pm-assistant/requirements-weekly.txt
           if ($LASTEXITCODE -ne 0) { exit 1 }
 
       - name: Collect data and generate report
@@ -58,7 +58,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          & "$env:PM_VENV\Scripts\python.exe" pm-assistant/weekly_status.py
+          & "$env:PM_VENV\Scripts\python.exe" lz/lz13/pm-assistant/weekly_status.py
           if ($LASTEXITCODE -ne 0) { exit 1 }
           $reports = @(Get-ChildItem -Path "$env:PM_REPORT_DIR" -Filter 'report_*_v3.md' -File)
           if ($reports.Count -ne 1 -or $reports[0].Length -eq 0) { throw 'Expected one nonempty report.' }
