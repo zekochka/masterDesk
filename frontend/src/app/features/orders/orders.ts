@@ -1,8 +1,10 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
+import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink, RouterLinkActive } from '@angular/router';
 import { RepairRequestStatus, formatDateTime } from '../../models/masterdesk.models';
 import { RepairRequestService } from '../../services/repair-request.service';
 import { NotificationService } from '../../shared/notification.service';
+import { registerTabResumeRefresh } from '../../shared/tab-resume';
 
 export type ClientStatusFilter = 'all' | RepairRequestStatus;
 export type ClientSortOrder = 'newest' | 'oldest';
@@ -18,6 +20,8 @@ export class OrdersPage implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly requests = inject(RepairRequestService);
   private readonly notification = inject(NotificationService);
+  private readonly document = inject(DOCUMENT);
+  private readonly destroyRef = inject(DestroyRef);
   private reloadInFlight = false;
 
   readonly mode = this.route.snapshot.routeConfig?.path === 'requests/available' ? 'available'
@@ -115,22 +119,35 @@ export class OrdersPage implements OnInit {
 
   ngOnInit(): void {
     void this.reload();
+    registerTabResumeRefresh(this.document, this.destroyRef, () => {
+      void this.reload(true);
+    });
   }
 
-  async reload(): Promise<void> {
+  async reload(background = false): Promise<void> {
     if (this.reloadInFlight) return;
+    if (background && (this.busyId() !== null || this.confirmCompleteId() !== null)) return;
+
     this.reloadInFlight = true;
-    this.confirmCompleteId.set(null);
-    const initialLoad = this.items().length === 0;
-    if (initialLoad) this.loading.set(true);
-    else this.refreshing.set(true);
-    this.error.set('');
+    const preserveData = background && this.items().length > 0;
+    if (!background) this.confirmCompleteId.set(null);
+
+    if (!preserveData) {
+      if (this.items().length === 0) this.loading.set(true);
+      else this.refreshing.set(true);
+      this.error.set('');
+    } else {
+      this.refreshing.set(true);
+    }
+
     try {
-      if (this.mode === 'available') await this.requests.loadAvailable();
-      else if (this.mode === 'assigned') await this.requests.loadAssigned();
-      else await this.requests.loadMine();
+      if (this.mode === 'available') await this.requests.loadAvailable(preserveData);
+      else if (this.mode === 'assigned') await this.requests.loadAssigned(preserveData);
+      else await this.requests.loadMine(preserveData);
     } catch (error) {
-      this.error.set(error instanceof Error ? error.message : 'Не удалось загрузить заявки');
+      const message = error instanceof Error ? error.message : 'Не удалось загрузить заявки';
+      if (preserveData) this.notification.error(message);
+      else this.error.set(message);
     } finally {
       this.loading.set(false);
       this.refreshing.set(false);

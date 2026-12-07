@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, HostListener, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
 import { USER_ROLE_LABELS } from './models/masterdesk.models';
@@ -57,6 +57,21 @@ export class App {
 
   onSidebarTransitionEnd(): void {
     if (!this.menuOpen()) this.menuAnimate.set(false);
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    if (this.notification.toasts().length > 0) {
+      this.notification.dismissLatest();
+    }
+  }
+
+  onToastFocusOut(event: FocusEvent, id: number): void {
+    const container = event.currentTarget as HTMLElement | null;
+    const next = event.relatedTarget as Node | null;
+    if (!container || !next || !container.contains(next)) {
+      this.notification.resume(id);
+    }
   }
 
   logout(): void {
