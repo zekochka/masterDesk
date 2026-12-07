@@ -1,0 +1,125 @@
+<div class="page-heading">
+  <div>
+    <h1>Добро пожаловать, {{ auth.displayName() }}</h1>
+    <p>Обзор ваших обращений, активных ремонтов и контактного профиля.</p>
+  </div>
+  <div class="dashboard-header-actions">
+    <a class="button button-secondary" routerLink="/requests/my">Все заявки</a>
+    <a class="button button-primary" routerLink="/requests/new">Создать заявку</a>
+  </div>
+</div>
+
+<section class="kpi-grid" aria-label="Сводка по заявкам">
+  <article class="kpi-card">
+    <span class="kpi-label">Всего заявок</span>
+    <strong class="kpi-value">{{ loading() ? '—' : totalCount() }}</strong>
+    <span class="kpi-meta">За всё время</span>
+  </article>
+
+  <article class="kpi-card">
+    <span class="kpi-label">Активные ремонты</span>
+    <strong class="kpi-value">{{ loading() ? '—' : activeCount() }}</strong>
+    <span class="kpi-meta">
+      @if (loading()) {
+        Загрузка…
+      } @else {
+        {{ newCount() }} новых · {{ acceptedCount() }} в работе
+      }
+    </span>
+  </article>
+
+  <article class="kpi-card">
+    <span class="kpi-label">Завершённые</span>
+    <strong class="kpi-value">{{ loading() ? '—' : completedCount() }}</strong>
+    <span class="kpi-meta">Готовы и выполнены</span>
+  </article>
+</section>
+
+<div class="client-dashboard-grid">
+  <section class="dashboard-panel" aria-labelledby="recent-requests-heading">
+    <div class="panel-header">
+      <div>
+        <h2 id="recent-requests-heading">Последние заявки</h2>
+        <p>Недавние обращения и их текущий статус</p>
+      </div>
+      @if (!loading() && totalCount() > 0) {
+        <a class="panel-link" routerLink="/requests/my">Смотреть все ({{ totalCount() }}) →</a>
+      }
+    </div>
+
+    @if (loading()) {
+      <div class="skeleton-list" aria-busy="true" aria-label="Загрузка последних заявок">
+        @for (item of [1, 2, 3]; track item) {
+          <div class="skeleton-card dashboard-skeleton"></div>
+        }
+      </div>
+    } @else if (error()) {
+      <div class="empty-state">
+        <h2>Не удалось загрузить заявки</h2>
+        <p role="alert">{{ error() }}</p>
+        <button class="button button-secondary" type="button" (click)="reload()">Повторить</button>
+      </div>
+    } @else if (recentRequests().length) {
+      <div class="recent-list">
+        @for (item of recentRequests(); track item.id) {
+          <article class="recent-request-row">
+            <div class="recent-request-main">
+              <div class="recent-request-top">
+                <span class="request-number">{{ item.requestNumber }}</span>
+                <span class="recent-request-date">Создана {{ formatDateTime(item.createdAt) }}</span>
+              </div>
+              <h3>{{ item.deviceType }} · {{ item.brandModel }}</h3>
+              <p>{{ item.description }}</p>
+              @if (item.completedAt) {
+                <span class="recent-request-subdate">Завершена {{ formatDateTime(item.completedAt) }}</span>
+              } @else if (item.acceptedAt) {
+                <span class="recent-request-subdate">Принята мастером {{ formatDateTime(item.acceptedAt) }}</span>
+              }
+            </div>
+
+            <span class="request-status status-{{ item.status }}">
+              <span class="status-dot" aria-hidden="true"></span>
+              {{ statusLabels[item.status] }}
+            </span>
+          </article>
+        }
+      </div>
+    } @else {
+      <div class="empty-state">
+        <h2>Заявок пока нет</h2>
+        <p>Опишите неисправность устройства, чтобы передать его на диагностику и ремонт.</p>
+        <a class="button button-primary" routerLink="/requests/new">Создать первую заявку</a>
+      </div>
+    }
+  </section>
+
+  <aside class="dashboard-panel profile-summary-card" aria-labelledby="profile-summary-heading">
+    <div class="panel-header">
+      <h2 id="profile-summary-heading">Профиль клиента</h2>
+      <a class="panel-link" routerLink="/settings">Настройки</a>
+    </div>
+
+    @if (auth.user(); as user) {
+      <div class="profile-identity">
+        <div class="profile-avatar" aria-hidden="true">{{ userInitials() }}</div>
+        <div class="profile-identity-text">
+          <strong>{{ auth.displayName() }}</strong>
+          <span>&#64;{{ user.username }} · {{ roleLabels[user.role] }}</span>
+        </div>
+      </div>
+
+      <dl class="profile-details">
+        <div class="profile-detail-row">
+          <dt>Email</dt>
+          <dd [class.is-muted]="!user.email">{{ user.email || 'Не указан' }}</dd>
+        </div>
+        <div class="profile-detail-row">
+          <dt>Телефон</dt>
+          <dd [class.is-muted]="!user.phone">{{ user.phone || 'Не указан' }}</dd>
+        </div>
+      </dl>
+
+      <a class="button button-secondary profile-edit-btn" routerLink="/settings">Редактировать профиль</a>
+    }
+  </aside>
+</div>

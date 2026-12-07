@@ -3529,31 +3529,24 @@
     ]
   },
   "packageFolders": {
-    "C:\\Users\\hakot\\.nuget\\packages\\": {},
-    "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages": {}
+    "C:\\Users\\amiru\\.nuget\\packages\\": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\hakot\\MyProjects\\it_management\\masterDesk\\backend\\masterdesk.api\\MasterDesk.Api.csproj",
+      "projectUniqueName": "E:\\masterdesk\\masterDesk\\backend\\MasterDesk.Api\\MasterDesk.Api.csproj",
       "projectName": "MasterDesk.Api",
-      "projectPath": "C:\\Users\\hakot\\MyProjects\\it_management\\masterDesk\\backend\\masterdesk.api\\MasterDesk.Api.csproj",
-      "packagesPath": "C:\\Users\\hakot\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\hakot\\MyProjects\\it_management\\masterDesk\\backend\\masterdesk.api\\obj\\",
+      "projectPath": "E:\\masterdesk\\masterDesk\\backend\\MasterDesk.Api\\MasterDesk.Api.csproj",
+      "packagesPath": "C:\\Users\\amiru\\.nuget\\packages\\",
+      "outputPath": "E:\\masterdesk\\masterDesk\\backend\\MasterDesk.Api\\obj\\",
       "projectStyle": "PackageReference",
-      "fallbackFolders": [
-        "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
-      ],
       "configFilePaths": [
-        "C:\\Users\\hakot\\AppData\\Roaming\\NuGet\\NuGet.Config",
-        "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
-        "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
+        "C:\\Users\\amiru\\AppData\\Roaming\\NuGet\\NuGet.Config"
       ],
       "originalTargetFrameworks": [
         "net9.0"
       ],
       "sources": {
-        "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
         "https://api.nuget.org/v3/index.json": {}
       },
       "frameworks": {
@@ -3572,7 +3565,7 @@
         "auditLevel": "low",
         "auditMode": "direct"
       },
-      "SdkAnalysisLevel": "9.0.100"
+      "SdkAnalysisLevel": "9.0.300"
     },
     "frameworks": {
       "net9.0": {
@@ -3615,7 +3608,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.102/PortableRuntimeIdentifierGraph.json"
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.321/PortableRuntimeIdentifierGraph.json"
       }
     }
   }

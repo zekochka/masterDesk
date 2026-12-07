@@ -1,50 +1,71 @@
 <div class="page-heading">
   <div>
     <h1>Настройки</h1>
-    <p>Ваши контактные данные. Все поля профиля можно заполнить позже.</p>
+    <p>Управление учётной записью и контактными данными.</p>
   </div>
 </div>
 
-<form class="form-panel" [formGroup]="form" (ngSubmit)="save()" novalidate>
-  <div class="form-grid">
-    <div class="field">
-      <label>Логин</label>
-      <div class="readonly-value">{{ auth.user()?.username }}</div>
-    </div>
+<div class="settings-layout">
+  @if (auth.user(); as user) {
+    <section class="settings-identity-card" aria-label="Данные аккаунта">
+      <div class="settings-avatar" aria-hidden="true">{{ userInitials() }}</div>
+      <div class="settings-identity-info">
+        <strong>{{ auth.displayName() }}</strong>
+        <span>&#64;{{ user.username }}</span>
+      </div>
+      <span class="settings-role-badge">{{ roleLabels[user.role] }}</span>
+    </section>
+  }
 
-    <div class="field">
-      <label>Роль</label>
-      <div class="readonly-value">{{ roleLabels[auth.user()?.role ?? 'User'] }}</div>
-    </div>
+  <form class="form-panel settings-form-panel" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <section class="settings-section" aria-labelledby="personal-heading">
+      <div class="settings-section-head">
+        <h2 id="personal-heading">Личные данные</h2>
+        <p>Имя и фамилия отображаются в профиле и навигации.</p>
+      </div>
 
-    <div class="field">
-      <label for="firstName">Имя</label>
-      <input id="firstName" formControlName="firstName" autocomplete="given-name" placeholder="Ваше имя">
-    </div>
+      <div class="form-grid">
+        <div class="field">
+          <label for="firstName">Имя</label>
+          <input id="firstName" formControlName="firstName" autocomplete="given-name" placeholder="Ваше имя">
+        </div>
 
-    <div class="field">
-      <label for="lastName">Фамилия</label>
-      <input id="lastName" formControlName="lastName" autocomplete="family-name" placeholder="Ваша фамилия">
-    </div>
+        <div class="field">
+          <label for="lastName">Фамилия</label>
+          <input id="lastName" formControlName="lastName" autocomplete="family-name" placeholder="Ваша фамилия">
+        </div>
+      </div>
+    </section>
 
-    <div class="field">
-      <label for="email">Email <span class="optional">необязательно</span></label>
-      <input id="email" formControlName="email" type="email" autocomplete="email" placeholder="name@example.com">
-      @if (form.controls.email.touched && form.controls.email.invalid) {
-        <span class="field-error">Проверьте адрес электронной почты</span>
-      }
-    </div>
+    <section class="settings-section" aria-labelledby="contact-heading">
+      <div class="settings-section-head">
+        <h2 id="contact-heading">Контактная информация</h2>
+        <p>Используется для связи по вашим обращениям в сервис.</p>
+      </div>
 
-    <div class="field">
-      <label for="phone">Телефон <span class="optional">необязательно</span></label>
-      <input id="phone" formControlName="phone" type="tel" autocomplete="tel" placeholder="+7 700 000 00 00">
-      @if (form.controls.phone.touched && form.controls.phone.invalid) {
-        <span class="field-error">Проверьте номер телефона</span>
-      }
-    </div>
-  </div>
+      <div class="form-grid">
+        <div class="field">
+          <label for="email">Email <span class="optional">необязательно</span></label>
+          <input id="email" formControlName="email" type="email" autocomplete="email" placeholder="name@example.com">
+          @if (form.controls.email.touched && form.controls.email.invalid) {
+            <span class="field-error" role="alert">Проверьте адрес электронной почты</span>
+          }
+        </div>
 
-  <div class="form-actions">
-    <button class="button button-primary" type="submit">Сохранить изменения</button>
-  </div>
-</form>
+        <div class="field">
+          <label for="phone">Телефон <span class="optional">необязательно</span></label>
+          <input id="phone" formControlName="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 700 000 00 00">
+          @if (form.controls.phone.touched && form.controls.phone.invalid) {
+            <span class="field-error" role="alert">Проверьте номер телефона</span>
+          }
+        </div>
+      </div>
+    </section>
+
+    <div class="form-actions">
+      <button class="button button-primary" type="submit" [disabled]="saving()">
+        {{ saving() ? 'Сохранение…' : 'Сохранить изменения' }}
+      </button>
+    </div>
+  </form>
+</div>

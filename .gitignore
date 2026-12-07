@@ -12,3 +12,4 @@ backend/**/appsettings.*.json
 __pycache__/
 _weekly_output/
 .env
+CLAUDE.md

@@ -1,59 +1,203 @@
 <div class="page-heading">
   <div>
     <h1>Создать заявку</h1>
-    <p>Расскажите о технике и проблеме. Мы свяжемся с вами по указанному номеру.</p>
+    <p>Опишите устройство и неисправность — заявка сразу попадёт в очередь мастеров.</p>
   </div>
 </div>
 
-<form class="form-panel" [formGroup]="form" (ngSubmit)="submit()" novalidate>
-  <div class="form-grid">
-    <div class="field">
-      <label for="deviceType">Тип устройства <span class="required">*</span></label>
-      <select id="deviceType" formControlName="deviceType">
-        <option value="">Выберите тип</option>
-        @for (type of deviceTypes; track type) {
-          <option [value]="type">{{ type }}</option>
+<div class="request-create-layout">
+  <form class="form-panel request-form-panel" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <section class="form-section" aria-labelledby="sec-device">
+      <div class="form-section-header">
+        <span class="form-step-badge" aria-hidden="true">01</span>
+        <div>
+          <h2 id="sec-device">Тип устройства <span class="required">*</span></h2>
+          <p>Выберите категорию техники для ремонта</p>
+        </div>
+      </div>
+
+      <div class="device-selector-grid" role="radiogroup" aria-label="Тип устройства">
+        @for (option of deviceOptions; track option.value) {
+          <button
+            type="button"
+            class="device-card"
+            role="radio"
+            [class.selected]="form.controls.deviceType.value === option.value"
+            [attr.aria-checked]="form.controls.deviceType.value === option.value"
+            (click)="selectDeviceType(option.value)">
+            <span class="device-card-icon" aria-hidden="true">
+              @switch (option.value) {
+                @case ('Ноутбук') {
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/></svg>
+                }
+                @case ('Компьютер') {
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8"/><path d="M8 11h8"/><circle cx="12" cy="16" r="1"/></svg>
+                }
+                @case ('Смартфон') {
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>
+                }
+                @case ('Монитор') {
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
+                }
+                @default {
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6v6H9z"/></svg>
+                }
+              }
+            </span>
+            <span class="device-card-label">{{ option.label }}</span>
+            <span class="device-card-check" aria-hidden="true"></span>
+          </button>
         }
-      </select>
+      </div>
       @if (form.controls.deviceType.touched && form.controls.deviceType.invalid) {
-        <span class="field-error">Выберите тип устройства</span>
+        <span class="field-error" role="alert">Выберите тип устройства</span>
       }
+    </section>
+
+    <section class="form-section" aria-labelledby="sec-model">
+      <div class="form-section-header">
+        <span class="form-step-badge" aria-hidden="true">02</span>
+        <div>
+          <h2 id="sec-model">Данные устройства</h2>
+          <p>Укажите бренд и точную модель, если она известна</p>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="brandModel">Производитель и модель <span class="required">*</span></label>
+        <input
+          id="brandModel"
+          formControlName="brandModel"
+          placeholder="Например, Lenovo ThinkPad T14 Gen 2"
+          [attr.aria-invalid]="form.controls.brandModel.touched && form.controls.brandModel.invalid">
+        @if (form.controls.brandModel.touched && form.controls.brandModel.invalid) {
+          <span class="field-error" role="alert">Укажите производителя и модель</span>
+        }
+      </div>
+    </section>
+
+    <section class="form-section" aria-labelledby="sec-problem">
+      <div class="form-section-header">
+        <span class="form-step-badge" aria-hidden="true">03</span>
+        <div>
+          <h2 id="sec-problem">Описание проблемы</h2>
+          <p>Расскажите о симптомах и дополнительных деталях</p>
+        </div>
+      </div>
+
+      <div class="form-stack">
+        <div class="field">
+          <label for="problem">Что случилось с устройством? <span class="required">*</span></label>
+          <textarea
+            id="problem"
+            formControlName="problem"
+            rows="4"
+            placeholder="Например, не включается после перепада напряжения, экран остаётся тёмным"
+            [attr.aria-invalid]="form.controls.problem.touched && form.controls.problem.invalid"></textarea>
+          @if (form.controls.problem.touched && form.controls.problem.invalid) {
+            <span class="field-error" role="alert">Опишите проблему</span>
+          }
+        </div>
+
+        <div class="field">
+          <label for="comment">Дополнительный комментарий <span class="optional">необязательно</span></label>
+          <textarea
+            id="comment"
+            formControlName="comment"
+            rows="3"
+            placeholder="Удобное время для звонка, наличие зарядного устройства или другие детали"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <section class="form-section" aria-labelledby="sec-contact">
+      <div class="form-section-header">
+        <span class="form-step-badge" aria-hidden="true">04</span>
+        <div>
+          <h2 id="sec-contact">Контактная информация</h2>
+          <p>Номер телефона для связи с мастером</p>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="phone">Контактный номер телефона <span class="required">*</span></label>
+        <input
+          id="phone"
+          formControlName="phone"
+          type="tel"
+          inputmode="tel"
+          autocomplete="tel"
+          placeholder="+7 700 000 00 00"
+          [attr.aria-invalid]="form.controls.phone.touched && form.controls.phone.invalid">
+        <span class="field-hint">Формат: от 10 цифр, например +7 700 123 45 67</span>
+        @if (form.controls.phone.touched && form.controls.phone.invalid) {
+          <span class="field-error" role="alert">Введите номер телефона (не менее 10 цифр)</span>
+        }
+      </div>
+    </section>
+
+    @if (submitError()) {
+      <div class="form-error" role="alert">{{ submitError() }}</div>
+    }
+
+    <div class="form-actions">
+      <a class="button button-secondary" routerLink="/requests/my">Мои заявки</a>
+      <button class="button button-primary" type="submit" [disabled]="saving() || form.invalid">
+        {{ saving() ? 'Отправка…' : 'Отправить заявку' }}
+      </button>
+    </div>
+  </form>
+
+  <aside class="request-summary-card" aria-label="Предпросмотр заявки">
+    <div class="summary-header">
+      <div>
+        <h2>Предпросмотр заявки</h2>
+        <p>Обновляется по мере заполнения</p>
+      </div>
+      <span class="summary-status-pill" [class.ready]="isReadyToSubmit()">
+        {{ isReadyToSubmit() ? 'Готова к отправке' : completedRequiredCount() + ' из 4' }}
+      </span>
     </div>
 
-    <div class="field">
-      <label for="brandModel">Производитель и модель <span class="required">*</span></label>
-      <input id="brandModel" formControlName="brandModel" placeholder="Например, Lenovo ThinkPad T14">
-      @if (form.controls.brandModel.touched && form.controls.brandModel.invalid) {
-        <span class="field-error">Укажите производителя и модель</span>
+    <dl class="summary-list">
+      <div class="summary-row">
+        <dt>Тип устройства</dt>
+        <dd [class.is-placeholder]="!formValue().deviceType">
+          {{ formValue().deviceType || 'Не выбран' }}
+        </dd>
+      </div>
+
+      <div class="summary-row">
+        <dt>Модель</dt>
+        <dd [class.is-placeholder]="!(formValue().brandModel || '').trim()">
+          {{ (formValue().brandModel || '').trim() || 'Укажите производителя и модель' }}
+        </dd>
+      </div>
+
+      <div class="summary-row">
+        <dt>Описание проблемы</dt>
+        <dd class="summary-multiline" [class.is-placeholder]="!(formValue().problem || '').trim()">
+          {{ (formValue().problem || '').trim() || 'Опишите неисправность устройства' }}
+        </dd>
+      </div>
+
+      <div class="summary-row">
+        <dt>Телефон для связи</dt>
+        <dd class="summary-mono" [class.is-placeholder]="!(formValue().phone || '').trim()">
+          {{ (formValue().phone || '').trim() || 'Не указан' }}
+        </dd>
+      </div>
+
+      @if ((formValue().comment || '').trim()) {
+        <div class="summary-row">
+          <dt>Комментарий</dt>
+          <dd class="summary-multiline">{{ (formValue().comment || '').trim() }}</dd>
+        </div>
       }
-    </div>
+    </dl>
 
-    <div class="field field-full">
-      <label for="problem">Описание проблемы <span class="required">*</span></label>
-      <textarea id="problem" formControlName="problem" rows="4" placeholder="Что случилось с устройством?"></textarea>
-      @if (form.controls.problem.touched && form.controls.problem.invalid) {
-        <span class="field-error">Опишите проблему</span>
-      }
+    <div class="summary-footer-note">
+      После отправки заявка получит статус «Новая» и отобразится в разделе «Мои заявки».
     </div>
-
-    <div class="field field-full">
-      <label for="phone">Контактный номер телефона <span class="required">*</span></label>
-      <input id="phone" formControlName="phone" type="tel" autocomplete="tel" placeholder="+7 700 000 00 00">
-      @if (form.controls.phone.touched && form.controls.phone.invalid) {
-        <span class="field-error">Введите номер телефона (не менее 10 цифр)</span>
-      }
-    </div>
-
-    <div class="field field-full">
-      <label for="comment">Дополнительный комментарий <span class="optional">необязательно</span></label>
-      <textarea id="comment" formControlName="comment" rows="3" placeholder="Удобное время для звонка или другие детали"></textarea>
-    </div>
-  </div>
-
-  <div class="form-actions">
-    <a class="button button-secondary" routerLink="/requests/my">Мои заявки</a>
-    <button class="button button-primary" type="submit" [disabled]="saving()">
-      {{ saving() ? 'Отправка…' : 'Отправить заявку' }}
-    </button>
-  </div>
-</form>
+  </aside>
+</div>

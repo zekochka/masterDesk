@@ -3,33 +3,63 @@
     <h1>Магазин</h1>
     <p>Примеры новой и восстановленной техники. Товары и цены показаны для демонстрации.</p>
   </div>
-  <span class="shop-count-pill">{{ products().length }} из {{ totalCount }}</span>
 </div>
 
-<div class="catalog-filters">
-  <div class="category-list" role="group" aria-label="Категории товаров">
-    @for (item of categories; track item) {
-      <button
-        type="button"
-        [class.selected]="category() === item"
-        [attr.aria-pressed]="category() === item"
-        (click)="setCategory(item)">
-        {{ item }}
-      </button>
+<div class="shop-toolbar">
+  <div class="shop-toolbar-left">
+    <button
+      class="button filter-trigger-btn"
+      type="button"
+      [class.has-filters]="activeFilterCount() > 0"
+      [attr.aria-expanded]="filterOpen()"
+      aria-controls="shop-filter-drawer"
+      (click)="openFilters()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="4" y1="6" x2="20" y2="6"/>
+        <line x1="7" y1="12" x2="17" y2="12"/>
+        <line x1="10" y1="18" x2="14" y2="18"/>
+      </svg>
+      <span>Фильтры</span>
+      @if (activeFilterCount() > 0) {
+        <span class="filter-count-badge">{{ activeFilterCount() }}</span>
+      }
+    </button>
+
+    <span class="shop-count-pill">{{ products().length }} из {{ totalCount }}</span>
+
+    @if (activeFilterCount() > 0) {
+      <button class="filter-clear-link" type="button" (click)="resetAllFilters()">Сбросить</button>
     }
   </div>
 
-  <div class="segmented-control" role="group" aria-label="Состояние товара">
-    @for (item of conditions; track item.value) {
-      <button
-        type="button"
-        [class.selected]="condition() === item.value"
-        [attr.aria-pressed]="condition() === item.value"
-        (click)="setCondition(item.value)">
-        {{ item.label }}
-      </button>
-    }
-  </div>
+  @if (activeFilterCount() > 0) {
+    <div class="active-filter-chips" aria-label="Активные фильтры">
+      @for (cat of appliedCategories(); track cat) {
+        <button class="active-chip" type="button" (click)="removeAppliedCategory(cat)">
+          <span>{{ cat }}</span>
+          <span aria-hidden="true">×</span>
+        </button>
+      }
+      @if (appliedCondition() !== 'all') {
+        <button class="active-chip" type="button" (click)="appliedCondition.set('all')">
+          <span>{{ appliedCondition() === 'new' ? 'Новые' : 'Восстановленные' }}</span>
+          <span aria-hidden="true">×</span>
+        </button>
+      }
+      @if (hasPriceFilter()) {
+        <button class="active-chip" type="button" (click)="appliedMinPrice.set(minBound); appliedMaxPrice.set(maxBound)">
+          <span>{{ formatMoney(appliedMinPrice()) }} — {{ formatMoney(appliedMaxPrice()) }}</span>
+          <span aria-hidden="true">×</span>
+        </button>
+      }
+      @if (appliedSort() !== 'default') {
+        <button class="active-chip" type="button" (click)="appliedSort.set('default')">
+          <span>{{ sortLabel(appliedSort()) }}</span>
+          <span aria-hidden="true">×</span>
+        </button>
+      }
+    </div>
+  }
 </div>
 
 @if (products().length) {
@@ -70,18 +100,165 @@
 } @else {
   <div class="empty-state">
     <h2>Товары не найдены</h2>
-    <p>По выбранным фильтрам ничего не найдено. Сбросьте фильтры, чтобы увидеть весь каталог.</p>
-    <button class="button button-secondary" type="button" (click)="resetFilters()">Сбросить фильтры</button>
+    <p>По выбранным параметрам ничего не найдено. Сбросьте фильтры, чтобы увидеть весь каталог.</p>
+    <button class="button button-secondary" type="button" (click)="resetAllFilters()">Сбросить фильтры</button>
+  </div>
+}
+
+@if (filterOpen()) {
+  <div class="drawer-backdrop" (click)="closeFilters(true)">
+    <aside
+      #filterDrawerEl
+      id="shop-filter-drawer"
+      class="shop-drawer filter-drawer"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="filter-drawer-title"
+      tabindex="-1"
+      (click)="$event.stopPropagation()">
+      <div class="drawer-header">
+        <div>
+          <h2 id="filter-drawer-title" class="drawer-title">Фильтры</h2>
+          <span class="drawer-subtitle">Настройте подбор товаров</span>
+        </div>
+        <button class="drawer-close" type="button" aria-label="Закрыть фильтры" (click)="closeFilters(true)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="drawer-body">
+        <section class="filter-section" aria-labelledby="filter-cat-heading">
+          <div class="filter-section-head">
+            <h3 id="filter-cat-heading">Тип устройства</h3>
+            @if (draftCategories().length > 0) {
+              <button class="filter-section-clear" type="button" (click)="draftCategories.set([])">Все</button>
+            }
+          </div>
+          <div class="filter-chip-grid" role="group" aria-label="Тип устройства">
+            @for (cat of categories; track cat) {
+              <button
+                type="button"
+                class="filter-chip"
+                [class.selected]="draftCategories().includes(cat)"
+                [attr.aria-pressed]="draftCategories().includes(cat)"
+                (click)="toggleDraftCategory(cat)">
+                {{ cat }}
+              </button>
+            }
+          </div>
+        </section>
+
+        <section class="filter-section" aria-labelledby="filter-cond-heading">
+          <h3 id="filter-cond-heading">Состояние</h3>
+          <div class="segmented-control segmented-control-full" role="group" aria-label="Состояние">
+            @for (item of conditions; track item.value) {
+              <button
+                type="button"
+                [class.selected]="draftCondition() === item.value"
+                [attr.aria-pressed]="draftCondition() === item.value"
+                (click)="draftCondition.set(item.value)">
+                {{ item.label }}
+              </button>
+            }
+          </div>
+        </section>
+
+        <section class="filter-section" aria-labelledby="filter-price-heading">
+          <div class="filter-section-head">
+            <h3 id="filter-price-heading">Цена</h3>
+            <span class="price-range-readout">{{ formatMoney(draftMinPrice()) }} — {{ formatMoney(draftMaxPrice()) }}</span>
+          </div>
+
+          <div class="price-inputs-row">
+            <label class="price-input-field">
+              <span>От, ₸</span>
+              <input
+                type="number"
+                [min]="minBound"
+                [max]="draftMaxPrice()"
+                step="1000"
+                [value]="draftMinPrice()"
+                (input)="setDraftMinPrice($any($event.target).value)">
+            </label>
+            <label class="price-input-field">
+              <span>До, ₸</span>
+              <input
+                type="number"
+                [min]="draftMinPrice()"
+                [max]="maxBound"
+                step="1000"
+                [value]="draftMaxPrice()"
+                (input)="setDraftMaxPrice($any($event.target).value)">
+            </label>
+          </div>
+
+          <div class="price-slider-wrap">
+            <div class="price-slider-track">
+              <div
+                class="price-slider-fill"
+                [style.left.%]="sliderLeftPercent()"
+                [style.width.%]="sliderWidthPercent()">
+              </div>
+            </div>
+            <input
+              class="price-range-input"
+              type="range"
+              aria-label="Минимальная цена"
+              [min]="minBound"
+              [max]="maxBound"
+              step="1000"
+              [value]="draftMinPrice()"
+              (input)="setDraftMinPrice($any($event.target).value)">
+            <input
+              class="price-range-input"
+              type="range"
+              aria-label="Максимальная цена"
+              [min]="minBound"
+              [max]="maxBound"
+              step="1000"
+              [value]="draftMaxPrice()"
+              (input)="setDraftMaxPrice($any($event.target).value)">
+          </div>
+        </section>
+
+        <section class="filter-section" aria-labelledby="filter-sort-heading">
+          <h3 id="filter-sort-heading">Сортировка</h3>
+          <div class="sort-option-list" role="radiogroup" aria-label="Сортировка">
+            @for (option of sortOptions; track option.value) {
+              <button
+                type="button"
+                class="sort-option-btn"
+                role="radio"
+                [class.selected]="draftSort() === option.value"
+                [attr.aria-checked]="draftSort() === option.value"
+                (click)="draftSort.set(option.value)">
+                <span>{{ option.label }}</span>
+                <span class="sort-radio-dot" aria-hidden="true"></span>
+              </button>
+            }
+          </div>
+        </section>
+      </div>
+
+      <div class="drawer-footer">
+        <button class="button button-secondary" type="button" (click)="resetDraftFilters()">Сбросить</button>
+        <button class="button button-primary" type="button" (click)="applyFilters()">
+          Показать товары ({{ draftProducts().length }})
+        </button>
+      </div>
+    </aside>
   </div>
 }
 
 @if (selectedProduct(); as product) {
   <div class="drawer-backdrop" (click)="closeQuickView()">
     <aside
-      class="quick-view-drawer"
+      #quickViewDrawerEl
+      class="shop-drawer quick-view-drawer"
       role="dialog"
       aria-modal="true"
       aria-labelledby="quick-view-title"
+      tabindex="-1"
       (click)="$event.stopPropagation()">
       <div class="drawer-header">
         <span class="drawer-kicker">{{ product.category }}</span>

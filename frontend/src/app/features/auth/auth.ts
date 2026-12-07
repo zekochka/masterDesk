@@ -1,12 +1,13 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-auth',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, RouterLinkActive],
   templateUrl: './auth.html',
+  styleUrl: './auth.scss',
 })
 export class AuthPage {
   private readonly fb = inject(FormBuilder);
@@ -17,6 +18,9 @@ export class AuthPage {
   readonly returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
   readonly error = signal('');
   readonly saving = signal(false);
+  readonly showPassword = signal(false);
+  readonly showConfirmPassword = signal(false);
+
   readonly form = this.fb.nonNullable.group({
     username: ['', Validators.required],
     password: ['', [Validators.required, Validators.minLength(this.registration ? 8 : 1)]],
@@ -24,6 +28,7 @@ export class AuthPage {
   });
 
   async submit(): Promise<void> {
+    if (this.saving()) return;
     this.error.set('');
     const value = this.form.getRawValue();
     if (!value.username.trim()) this.form.controls.username.setErrors({ required: true });
@@ -40,7 +45,7 @@ export class AuthPage {
     try {
       if (this.registration) await this.auth.register(value.username, value.password, value.confirmPassword);
       else await this.auth.login(value.username, value.password);
-      const fallback = this.auth.user()?.role === 'Master' ? '/requests/available' : '/requests/my';
+      const fallback = this.auth.user()?.role === 'Master' ? '/requests/available' : '/dashboard';
       const destination = this.returnUrl?.startsWith('/') && !this.returnUrl.startsWith('//') ? this.returnUrl : fallback;
       await this.router.navigateByUrl(destination);
     } catch (error) {

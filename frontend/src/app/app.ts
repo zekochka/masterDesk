@@ -16,6 +16,7 @@ export class App {
   readonly notification = inject(NotificationService);
   readonly roleLabels = USER_ROLE_LABELS;
   readonly menuOpen = signal(false);
+  readonly menuAnimate = signal(false);
   readonly requestsOpen = signal(this.router.url.startsWith('/requests'));
   readonly path = signal(this.router.url);
   readonly initials = computed(() => {
@@ -26,6 +27,7 @@ export class App {
   });
   readonly section = computed(() => {
     const path = this.path();
+    if (path.startsWith('/dashboard')) return 'Кабинет';
     if (path.startsWith('/shop')) return 'Магазин';
     if (path.startsWith('/requests')) return 'Заявки';
     if (path.startsWith('/settings')) return 'Настройки';
@@ -43,9 +45,23 @@ export class App {
     });
   }
 
+  openMenu(): void {
+    this.menuAnimate.set(true);
+    this.menuOpen.set(true);
+  }
+
+  closeMenu(): void {
+    if (this.menuOpen()) this.menuAnimate.set(true);
+    this.menuOpen.set(false);
+  }
+
+  onSidebarTransitionEnd(): void {
+    if (!this.menuOpen()) this.menuAnimate.set(false);
+  }
+
   logout(): void {
     this.auth.logout();
-    this.menuOpen.set(false);
+    this.closeMenu();
     void this.router.navigateByUrl('/');
   }
 }

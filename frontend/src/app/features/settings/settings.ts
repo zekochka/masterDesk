@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../services/auth.service';
 import { USER_ROLE_LABELS } from '../../models/masterdesk.models';
@@ -8,12 +8,22 @@ import { NotificationService } from '../../shared/notification.service';
   selector: 'app-settings',
   imports: [ReactiveFormsModule],
   templateUrl: './settings.html',
+  styleUrl: './settings.scss',
 })
 export class SettingsPage {
   readonly auth = inject(AuthService);
   private readonly notification = inject(NotificationService);
   private readonly fb = inject(FormBuilder);
   readonly roleLabels = USER_ROLE_LABELS;
+  readonly saving = signal(false);
+
+  readonly userInitials = computed(() => {
+    const name = this.auth.displayName().trim();
+    if (!name) return 'U';
+    const parts = name.split(/\s+/);
+    return parts.length >= 2 ? `${parts[0][0]}${parts[1][0]}` : name.slice(0, 2);
+  });
+
   readonly form = this.fb.nonNullable.group({
     firstName: [this.auth.user()?.firstName ?? ''],
     lastName: [this.auth.user()?.lastName ?? ''],
@@ -21,21 +31,41 @@ export class SettingsPage {
     phone: [this.auth.user()?.phone ?? '', Validators.pattern(/^$|^\+?[\d\s()-]{10,20}$/)],
   });
 
+  constructor() {
+    effect(() => {
+      const user = this.auth.user();
+      if (!user || this.form.dirty) return;
+      this.form.patchValue({
+        firstName: user.firstName ?? '',
+        lastName: user.lastName ?? '',
+        email: user.email ?? '',
+        phone: user.phone ?? '',
+      }, { emitEvent: false });
+    });
+  }
+
   async save(): Promise<void> {
+    if (this.saving()) return;
     if (this.form.invalid || (this.form.controls.phone.value && this.form.controls.phone.value.replace(/\D/g, '').length < 10)) {
       this.form.markAllAsTouched();
       this.notification.error('Проверьте email и номер телефона');
       return;
     }
     const value = this.form.getRawValue();
+    this.saving.set(true);
     try {
       await this.auth.updateProfile({
-        firstName: value.firstName.trim(), lastName: value.lastName.trim(),
-        email: value.email.trim(), phone: value.phone.trim(),
+        firstName: value.firstName.trim(),
+        lastName: value.lastName.trim(),
+        email: value.email.trim(),
+        phone: value.phone.trim(),
       });
+      this.form.markAsPristine();
       this.notification.success('Изменения сохранены');
     } catch (error) {
       this.notification.error(error instanceof Error ? error.message : 'Не удалось сохранить профиль');
+    } finally {
+      this.saving.set(false);
     }
   }
 }
