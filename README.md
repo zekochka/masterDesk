@@ -58,4 +58,6 @@ pwsh -NoProfile -File backend/tests/postgres-smoke.ps1
 
 ## Лабораторные и Python
 
-Готовые материалы: `lz/lz1`–`lz/lz13`; общие документы: `lz/docs`. AI классификация: `python lz/lz12/scripts/test_evals.py` (без Ollama), полный прогон: `python lz/lz12/scripts/run_evals.py --mode qwen`. Еженедельный отчёт: `python lz/lz13/pm-assistant/weekly_status.py` при наличии GitHub token и локальной модели.
+Готовые материалы находятся в `lz/lz1`–`lz/lz15`, общие документы — в `lz/docs`. [Архив портфолио ЛЗ 1–15](MasterDesk_Portfolio_LZ01-15.zip).
+
+AI классификация: `python lz/lz12/scripts/test_evals.py` (без Ollama), полный прогон: `python lz/lz12/scripts/run_evals.py --mode qwen`. Еженедельный отчёт: `python lz/lz13/pm-assistant/weekly_status.py` при наличии GitHub token и локальной модели.
