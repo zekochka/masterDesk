@@ -1,38 +1,153 @@
-<section class="hero-section">
-  <div class="hero-copy">
-    <span class="eyebrow">СЕРВИСНЫЙ ЦЕНТР MASTERDESK</span>
-    <h1>Ремонт и обслуживание техники</h1>
-    <p>Поможем разобраться с неисправностью, проведём диагностику и восстановим работу компьютера, ноутбука или смартфона. Оставьте заявку, и мы свяжемся с вами.</p>
-    <div class="hero-actions">
-      <a class="button button-primary" routerLink="/requests/new">Оставить заявку</a>
-      <a class="button button-secondary" routerLink="/shop">Перейти в магазин</a>
+<section
+  class="hero-photo"
+  style="background-image: url('hero-repair.jpg')"
+  aria-labelledby="hero-heading">
+  <div class="hero-photo-scrim" aria-hidden="true"></div>
+  <div class="hero-photo-inner">
+    <span class="hero-page-title">Главная</span>
+
+    <div class="hero-photo-copy">
+      <h1 id="hero-heading">Ремонт и обслуживание техники</h1>
+      <p>Поможем разобраться с неисправностью, проведём диагностику и восстановим работу компьютера, ноутбука или смартфона. Оставьте заявку, и мы свяжемся с вами.</p>
+      <div class="hero-actions">
+        <a class="button button-primary" routerLink="/requests/new">Оставить заявку</a>
+        <a class="button hero-button-ghost" routerLink="/shop">Перейти в магазин</a>
+      </div>
     </div>
   </div>
-  <div class="hero-illustration" aria-hidden="true">
-    <div class="hero-screen"><span>MasterDesk</span><div class="screen-line"></div><div class="screen-line short"></div><div class="screen-check">✓</div></div>
-    <div class="hero-base"></div>
-  </div>
 </section>
 
-<section class="content-section" aria-labelledby="services-heading">
-  <div class="section-heading"><h2 id="services-heading">Наши услуги</h2><p>Помогаем с повседневными задачами и сложным ремонтом техники.</p></div>
-  <div class="service-grid">
-    @for (service of services; track service; let index = $index) {
-      <div class="service-card"><span class="service-number">0{{ index + 1 }}</span><h3>{{ service }}</h3></div>
-    }
-  </div>
-</section>
+<div class="home-container">
+  <section class="book-section" aria-labelledby="services-heading">
+    <div class="section-heading">
+      <h2 id="services-heading">Наши услуги</h2>
+      <p>Выберите направление, чтобы посмотреть состав работ и детали обслуживания.</p>
+    </div>
 
-<section class="content-section" aria-labelledby="steps-heading">
-  <div class="section-heading"><h2 id="steps-heading">Как это работает</h2><p>От обращения до готовой техники — четыре понятных шага.</p></div>
-  <ol class="steps-grid">
-    @for (step of steps; track step; let index = $index) {
-      <li><span>{{ index + 1 }}</span><p>{{ step }}</p></li>
-    }
-  </ol>
-</section>
+    <div class="open-book">
+      <div class="book-bookmark" aria-hidden="true"></div>
+      <div class="book-spine" aria-hidden="true"></div>
 
-<section class="shop-callout" aria-labelledby="more-heading">
-  <div><h2 id="more-heading">Техника и комплектующие</h2><p>В нашем каталоге можно посмотреть новую и восстановленную технику, комплектующие и периферию. Цены в каталоге приведены для демонстрации.</p></div>
-  <a class="button button-secondary" routerLink="/shop">Смотреть каталог</a>
-</section>
+      <div class="book-page book-page-left">
+        @for (service of leftServices; track service.id) {
+          <article class="book-panel" [class.is-expanded]="isExpanded(service.id)">
+            <button
+              class="book-panel-trigger"
+              type="button"
+              [id]="'trigger-' + service.id"
+              [attr.aria-expanded]="isExpanded(service.id)"
+              [attr.aria-controls]="'panel-' + service.id"
+              (click)="toggleService(service.id)">
+              <span class="book-panel-icon" aria-hidden="true">
+                @switch (service.id) {
+                  @case ('diagnostics') {
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/><path d="M8 11h2l1.2-2 1.6 4 1.2-2H14"/></svg>
+                  }
+                  @case ('laptop-pc') {
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/></svg>
+                  }
+                  @case ('smartphones') {
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>
+                  }
+                }
+              </span>
+
+              <span class="book-panel-heading">
+                <span class="book-panel-title">{{ service.title }}</span>
+                <span class="book-panel-summary">{{ service.summary }}</span>
+              </span>
+
+              <span class="book-panel-chevron" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+              </span>
+            </button>
+
+            <div
+              class="book-panel-body"
+              role="region"
+              [id]="'panel-' + service.id"
+              [attr.aria-labelledby]="'trigger-' + service.id"
+              [attr.aria-hidden]="!isExpanded(service.id)">
+              <div class="book-panel-body-inner">
+                <p>{{ service.description }}</p>
+                <div class="book-panel-meta">{{ service.meta }}</div>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+
+      <div class="book-page book-page-right">
+        @for (service of rightServices; track service.id) {
+          <article class="book-panel" [class.is-expanded]="isExpanded(service.id)">
+            <button
+              class="book-panel-trigger"
+              type="button"
+              [id]="'trigger-' + service.id"
+              [attr.aria-expanded]="isExpanded(service.id)"
+              [attr.aria-controls]="'panel-' + service.id"
+              (click)="toggleService(service.id)">
+              <span class="book-panel-icon" aria-hidden="true">
+                @switch (service.id) {
+                  @case ('components') {
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>
+                  }
+                  @case ('software') {
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/><path d="m8 14 2 2-2 2"/><path d="M13 18h4"/></svg>
+                  }
+                  @case ('upgrade') {
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m6 11 6-6 6 6"/><path d="M5 19h14"/></svg>
+                  }
+                }
+              </span>
+
+              <span class="book-panel-heading">
+                <span class="book-panel-title">{{ service.title }}</span>
+                <span class="book-panel-summary">{{ service.summary }}</span>
+              </span>
+
+              <span class="book-panel-chevron" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+              </span>
+            </button>
+
+            <div
+              class="book-panel-body"
+              role="region"
+              [id]="'panel-' + service.id"
+              [attr.aria-labelledby]="'trigger-' + service.id"
+              [attr.aria-hidden]="!isExpanded(service.id)">
+              <div class="book-panel-body-inner">
+                <p>{{ service.description }}</p>
+                <div class="book-panel-meta">{{ service.meta }}</div>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="content-section" aria-labelledby="steps-heading">
+    <div class="section-heading">
+      <h2 id="steps-heading">Как это работает</h2>
+      <p>От обращения до готовой техники — четыре понятных шага.</p>
+    </div>
+    <ol class="steps-grid">
+      @for (step of steps; track step; let index = $index) {
+        <li>
+          <span>{{ index + 1 }}</span>
+          <p>{{ step }}</p>
+        </li>
+      }
+    </ol>
+  </section>
+
+  <section class="shop-callout" aria-labelledby="more-heading">
+    <div>
+      <h2 id="more-heading">Техника и комплектующие</h2>
+      <p>В нашем каталоге можно посмотреть новую и восстановленную технику, комплектующие и периферию. Цены в каталоге приведены для демонстрации.</p>
+    </div>
+    <a class="button button-secondary" routerLink="/shop">Смотреть каталог</a>
+  </section>
+</div>

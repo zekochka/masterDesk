@@ -11,6 +11,7 @@ const requireRole = (role: 'User' | 'Master'): CanActivateFn => (_route, state) 
 
 export const routes: Routes = [
   { path: '', loadComponent: () => import('./features/dashboard/dashboard').then((m) => m.DashboardPage), title: 'Главная — MasterDesk' },
+  { path: 'dashboard', canActivate: [requireRole('User')], loadComponent: () => import('./features/client-dashboard/client-dashboard').then((m) => m.ClientDashboardPage), title: 'Кабинет — MasterDesk' },
   { path: 'shop', loadComponent: () => import('./features/shop/shop').then((m) => m.ShopPage), title: 'Магазин — MasterDesk' },
   { path: 'requests/new', canActivate: [requireRole('User')], loadComponent: () => import('./features/orders/order-form').then((m) => m.OrderFormPage), title: 'Создать заявку — MasterDesk' },
   { path: 'requests/my', canActivate: [requireRole('User')], loadComponent: () => import('./features/orders/orders').then((m) => m.OrdersPage), title: 'Мои заявки — MasterDesk' },

@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, HostListener, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
 import { USER_ROLE_LABELS } from './models/masterdesk.models';
@@ -16,10 +16,18 @@ export class App {
   readonly notification = inject(NotificationService);
   readonly roleLabels = USER_ROLE_LABELS;
   readonly menuOpen = signal(false);
+  readonly menuAnimate = signal(false);
   readonly requestsOpen = signal(this.router.url.startsWith('/requests'));
   readonly path = signal(this.router.url);
+  readonly initials = computed(() => {
+    const name = this.auth.displayName().trim();
+    if (!name) return 'U';
+    const parts = name.split(/\s+/);
+    return parts.length >= 2 ? `${parts[0][0]}${parts[1][0]}` : name.slice(0, 2);
+  });
   readonly section = computed(() => {
     const path = this.path();
+    if (path.startsWith('/dashboard')) return 'Кабинет';
     if (path.startsWith('/shop')) return 'Магазин';
     if (path.startsWith('/requests')) return 'Заявки';
     if (path.startsWith('/settings')) return 'Настройки';
@@ -37,9 +45,38 @@ export class App {
     });
   }
 
+  openMenu(): void {
+    this.menuAnimate.set(true);
+    this.menuOpen.set(true);
+  }
+
+  closeMenu(): void {
+    if (this.menuOpen()) this.menuAnimate.set(true);
+    this.menuOpen.set(false);
+  }
+
+  onSidebarTransitionEnd(): void {
+    if (!this.menuOpen()) this.menuAnimate.set(false);
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    if (this.notification.toasts().length > 0) {
+      this.notification.dismissLatest();
+    }
+  }
+
+  onToastFocusOut(event: FocusEvent, id: number): void {
+    const container = event.currentTarget as HTMLElement | null;
+    const next = event.relatedTarget as Node | null;
+    if (!container || !next || !container.contains(next)) {
+      this.notification.resume(id);
+    }
+  }
+
   logout(): void {
     this.auth.logout();
-    this.menuOpen.set(false);
+    this.closeMenu();
     void this.router.navigateByUrl('/');
   }
 }

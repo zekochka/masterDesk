@@ -11,9 +11,9 @@ export class RepairRequestService {
   private readonly http = inject(HttpClient);
   readonly requests = signal<RepairRequest[]>([]);
 
-  async loadMine(): Promise<void> { await this.load('/api/requests/me'); }
-  async loadAvailable(): Promise<void> { await this.load('/api/requests/available'); }
-  async loadAssigned(): Promise<void> { await this.load('/api/requests/assigned'); }
+  async loadMine(preserveOnError = false): Promise<void> { await this.load('/api/requests/me', preserveOnError); }
+  async loadAvailable(preserveOnError = false): Promise<void> { await this.load('/api/requests/available', preserveOnError); }
+  async loadAssigned(preserveOnError = false): Promise<void> { await this.load('/api/requests/assigned', preserveOnError); }
 
   async create(input: CreateRepairRequest): Promise<RepairRequest> {
     try {
@@ -33,11 +33,11 @@ export class RepairRequestService {
     await this.loadAssigned();
   }
 
-  private async load(url: string): Promise<void> {
+  private async load(url: string, preserveOnError = false): Promise<void> {
     try {
       this.requests.set(await firstValueFrom(this.http.get<RepairRequest[]>(url)));
     } catch (error) {
-      this.requests.set([]);
+      if (!preserveOnError) this.requests.set([]);
       throw apiError(error, 'Не удалось загрузить заявки');
     }
   }

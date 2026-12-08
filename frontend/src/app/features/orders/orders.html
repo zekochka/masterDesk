@@ -1,37 +1,310 @@
-<div class="page-heading"><div><span class="eyebrow">ЛИЧНЫЙ КАБИНЕТ</span>
-  <h1>{{ mode === 'available' ? 'Новые заявки' : mode === 'assigned' ? 'Мои ремонты' : 'Мои заявки' }}</h1>
-  <p>{{ mode === 'available' ? 'Обращения, которые ещё не принял мастер.' : mode === 'assigned' ? 'Заявки, принятые вами в работу.' : 'История ваших обращений в сервисный центр.' }}</p>
+<div class="page-heading">
+  <div>
+    <h1>{{ mode === 'available' ? 'Новые заявки' : mode === 'assigned' ? 'Мои ремонты' : 'Мои заявки' }}</h1>
+    <p>{{ mode === 'available' ? 'Обращения клиентов, ожидающие принятия в работу.' : mode === 'assigned' ? 'Заявки, принятые вами в работу, и завершённые ремонты.' : 'История ваших обращений в сервисный центр.' }}</p>
+  </div>
+  @if (mode === 'mine') {
+    <div class="orders-header-actions">
+      <button class="button button-secondary" type="button" [disabled]="loading() || refreshing()" (click)="reload()">
+        {{ refreshing() ? 'Обновление…' : 'Обновить' }}
+      </button>
+      <a class="button button-primary" routerLink="/requests/new">Создать заявку</a>
+    </div>
+  } @else {
+    <div class="orders-header-actions">
+      <nav class="master-mode-switch" aria-label="Разделы мастера">
+        <a routerLink="/requests/available" routerLinkActive="selected">Новые заявки</a>
+        <a routerLink="/requests/assigned" routerLinkActive="selected">Мои ремонты</a>
+      </nav>
+      <button class="button button-secondary" type="button" [disabled]="loading() || refreshing()" (click)="reload()">
+        {{ refreshing() ? 'Обновление…' : 'Обновить' }}
+      </button>
+    </div>
+  }
 </div>
-  @if (mode === 'mine') { <a class="button button-primary" routerLink="/requests/new">Создать заявку</a> }
-  @else { <button class="button button-secondary" type="button" (click)="reload()">Обновить</button> }
-</div>
+
+@if (mode === 'mine' && !loading() && !error() && items().length > 0) {
+  <div class="orders-toolbar">
+    <div class="status-filter-tabs" role="group" aria-label="Фильтр по статусу">
+      <button type="button" [class.selected]="statusFilter() === 'all'" [attr.aria-pressed]="statusFilter() === 'all'" (click)="statusFilter.set('all')">
+        Все <span>{{ items().length }}</span>
+      </button>
+      <button type="button" [class.selected]="statusFilter() === 'new'" [attr.aria-pressed]="statusFilter() === 'new'" (click)="statusFilter.set('new')">
+        Новые <span>{{ newCount() }}</span>
+      </button>
+      <button type="button" [class.selected]="statusFilter() === 'accepted'" [attr.aria-pressed]="statusFilter() === 'accepted'" (click)="statusFilter.set('accepted')">
+        Принятые <span>{{ acceptedCount() }}</span>
+      </button>
+      <button type="button" [class.selected]="statusFilter() === 'completed'" [attr.aria-pressed]="statusFilter() === 'completed'" (click)="statusFilter.set('completed')">
+        Завершённые <span>{{ completedCount() }}</span>
+      </button>
+    </div>
+
+    <div class="orders-controls">
+      <div class="orders-search-wrap">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input
+          type="search"
+          aria-label="Поиск по заявкам"
+          placeholder="Поиск по номеру, устройству или проблеме"
+          [value]="searchQuery()"
+          (input)="searchQuery.set($any($event.target).value)">
+      </div>
+
+      <label class="orders-select">
+        <span class="sr-only">Сортировка</span>
+        <select aria-label="Сортировка заявок" [value]="sortOrder()" (change)="sortOrder.set($any($event.target).value)">
+          <option value="newest">Сначала новые</option>
+          <option value="oldest">Сначала старые</option>
+        </select>
+      </label>
+    </div>
+  </div>
+}
+
+@if (mode !== 'mine' && !loading() && !error() && items().length > 0) {
+  <div class="orders-toolbar">
+    @if (mode === 'assigned') {
+      <div class="status-filter-tabs" role="group" aria-label="Фильтр по статусу ремонта">
+        <button type="button" [class.selected]="masterStatusFilter() === 'all'" [attr.aria-pressed]="masterStatusFilter() === 'all'" (click)="masterStatusFilter.set('all')">
+          Все <span>{{ items().length }}</span>
+        </button>
+        <button type="button" [class.selected]="masterStatusFilter() === 'accepted'" [attr.aria-pressed]="masterStatusFilter() === 'accepted'" (click)="masterStatusFilter.set('accepted')">
+          В работе <span>{{ acceptedCount() }}</span>
+        </button>
+        <button type="button" [class.selected]="masterStatusFilter() === 'completed'" [attr.aria-pressed]="masterStatusFilter() === 'completed'" (click)="masterStatusFilter.set('completed')">
+          Завершённые <span>{{ completedCount() }}</span>
+        </button>
+      </div>
+    } @else {
+      <div class="master-queue-meta">
+        <span>Ожидают мастера: <strong>{{ items().length }}</strong></span>
+      </div>
+    }
+
+    <div class="orders-controls">
+      <div class="orders-search-wrap">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input
+          type="search"
+          aria-label="Поиск по заявкам"
+          placeholder="Поиск по номеру, модели или телефону"
+          [value]="masterSearchQuery()"
+          (input)="masterSearchQuery.set($any($event.target).value)">
+      </div>
+
+      @if (mode === 'available' && masterDeviceTypes().length > 1) {
+        <label class="orders-select">
+          <span class="sr-only">Тип устройства</span>
+          <select aria-label="Фильтр по типу устройства" [value]="masterDeviceFilter()" (change)="masterDeviceFilter.set($any($event.target).value)">
+            <option value="all">Все устройства</option>
+            @for (type of masterDeviceTypes(); track type) {
+              <option [value]="type">{{ type }}</option>
+            }
+          </select>
+        </label>
+      }
+
+      <label class="orders-select">
+        <span class="sr-only">Сортировка</span>
+        <select aria-label="Сортировка по дате создания" [value]="masterSortOrder()" (change)="masterSortOrder.set($any($event.target).value)">
+          <option value="oldest">Сначала старые</option>
+          <option value="newest">Сначала новые</option>
+        </select>
+      </label>
+
+      @if (hasMasterFilters()) {
+        <button class="button button-secondary" type="button" (click)="resetMasterFilters()">Сбросить</button>
+      }
+    </div>
+  </div>
+}
+
 @if (loading()) {
-  <div class="empty-state">Загрузка заявок…</div>
-} @else if (error()) {
-  <div class="empty-state"><p role="alert">{{ error() }}</p><button class="button button-secondary" type="button" (click)="reload()">Повторить</button></div>
-} @else if (items().length) {
-  <div class="request-list">
-    @for (item of items(); track item.id) {
-      <article class="request-card">
-        <div class="request-main">
-          <div class="request-meta"><strong>{{ item.requestNumber }}</strong><span>Создана: {{ formatDateTime(item.createdAt) }}</span></div>
-          <h2>{{ item.deviceType }} · {{ item.brandModel }}</h2><p>{{ item.description }}</p>
-          @if (item.acceptedAt) { <p class="request-date">Принята: {{ formatDateTime(item.acceptedAt) }}</p> }
-          @if (item.completedAt) { <p class="request-date">Завершена: {{ formatDateTime(item.completedAt) }}</p> }
-          @if (mode === 'available') { <p class="request-date">Контакт: {{ item.contactPhone }}</p> }
-          @if (mode === 'assigned' && item.status === 'accepted') {
-            <button class="button button-primary request-action" type="button" [disabled]="busyId() === item.id" (click)="act(item.id)">Завершить ремонт</button>
-          }
-          @if (mode === 'available') {
-            <button class="button button-primary request-action" type="button" [disabled]="busyId() === item.id" (click)="act(item.id)">Принять</button>
-          }
-        </div>
-        <span class="request-status status-{{ item.status }}">{{ statusLabels[item.status] }}</span>
-      </article>
+  <div class="skeleton-list" aria-busy="true" aria-label="Загрузка заявок">
+    @for (item of [1, 2, 3]; track item) {
+      <div class="skeleton-card"></div>
     }
   </div>
+} @else if (error()) {
+  <div class="empty-state">
+    <h2>Не удалось загрузить заявки</h2>
+    <p role="alert">{{ error() }}</p>
+    <button class="button button-secondary" type="button" (click)="reload()">Повторить</button>
+  </div>
+} @else if (mode === 'mine') {
+  @if (items().length === 0) {
+    <div class="empty-state">
+      <h2>Заявок пока нет</h2>
+      <p>Опишите проблему с техникой, и ваша заявка появится здесь.</p>
+      <a class="button button-primary" routerLink="/requests/new">Оставить заявку</a>
+    </div>
+  } @else if (filteredItems().length === 0) {
+    <div class="empty-state">
+      <h2>Ничего не найдено</h2>
+      <p>По выбранному фильтру или поисковому запросу заявок не найдено.</p>
+      <button class="button button-secondary" type="button" (click)="resetFilters()">Сбросить фильтры</button>
+    </div>
+  } @else {
+    <div class="request-list">
+      @for (item of filteredItems(); track item.id) {
+        <article class="request-card client-request-card" [class.is-expanded]="expandedId() === item.id">
+          <div class="request-header">
+            <div class="request-meta">
+              <span class="request-number">{{ item.requestNumber }}</span>
+              <span>Создана {{ formatDateTime(item.createdAt) }}</span>
+            </div>
+            <span class="request-status status-{{ item.status }}">
+              <span class="status-dot" aria-hidden="true"></span>
+              {{ statusLabels[item.status] }}
+            </span>
+          </div>
+
+          <div class="request-body">
+            <h2>{{ item.deviceType }} · {{ item.brandModel }}</h2>
+            <p [class.line-clamp]="expandedId() !== item.id">{{ item.description }}</p>
+          </div>
+
+          <ol class="status-timeline" aria-label="Этапы выполнения заявки">
+            <li class="timeline-step is-done">
+              <span class="timeline-marker" aria-hidden="true"></span>
+              <div class="timeline-content">
+                <strong>Создана</strong>
+                <span>{{ formatDateTime(item.createdAt) }}</span>
+              </div>
+            </li>
+
+            <li class="timeline-step" [class.is-done]="item.status === 'accepted' || item.status === 'completed'">
+              <span class="timeline-marker" aria-hidden="true"></span>
+              <div class="timeline-content">
+                <strong>{{ item.status === 'new' ? 'Ожидает мастера' : 'Принята в работу' }}</strong>
+                <span>{{ item.acceptedAt ? formatDateTime(item.acceptedAt) : (item.status === 'new' ? 'В очереди' : 'Время не указано') }}</span>
+              </div>
+            </li>
+
+            <li class="timeline-step" [class.is-done]="item.status === 'completed'">
+              <span class="timeline-marker" aria-hidden="true"></span>
+              <div class="timeline-content">
+                <strong>{{ item.status === 'completed' ? 'Завершена' : 'Ожидает завершения' }}</strong>
+                <span>{{ item.completedAt ? formatDateTime(item.completedAt) : (item.status === 'completed' ? 'Время не указано' : 'В процессе') }}</span>
+              </div>
+            </li>
+          </ol>
+
+          <div class="client-card-actions">
+            <button
+              class="details-toggle-btn"
+              type="button"
+              [attr.aria-expanded]="expandedId() === item.id"
+              [attr.aria-controls]="'details-' + item.id"
+              (click)="toggleDetails(item.id)">
+              <span>{{ expandedId() === item.id ? 'Скрыть детали' : 'Подробнее' }}</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+          </div>
+
+          <div
+            class="request-details-collapse"
+            [id]="'details-' + item.id"
+            [attr.aria-hidden]="expandedId() !== item.id">
+            <div class="request-details-inner">
+              <dl class="request-details-grid">
+                <div>
+                  <dt>Контактный телефон</dt>
+                  <dd>{{ item.contactPhone }}</dd>
+                </div>
+                <div>
+                  <dt>Полное описание</dt>
+                  <dd>{{ item.description }}</dd>
+                </div>
+                @if (item.comment) {
+                  <div>
+                    <dt>Комментарий</dt>
+                    <dd>{{ item.comment }}</dd>
+                  </div>
+                }
+              </dl>
+            </div>
+          </div>
+        </article>
+      }
+    </div>
+  }
+} @else if (items().length === 0) {
+  <div class="empty-state">
+    <h2>{{ mode === 'available' ? 'Новых заявок нет' : 'Принятых заявок нет' }}</h2>
+    <p>{{ mode === 'available' ? 'Когда клиенты создадут новые обращения, они появятся в этой очереди.' : 'Принятые вами заявки из раздела «Новые заявки» будут отображаться здесь.' }}</p>
+    @if (mode === 'assigned') {
+      <a class="button button-primary" routerLink="/requests/available">Перейти к новым заявкам</a>
+    }
+  </div>
+} @else if (masterFilteredItems().length === 0) {
+  <div class="empty-state">
+    <h2>Ничего не найдено</h2>
+    <p>По текущему фильтру или поисковому запросу заявок не найдено.</p>
+    <button class="button button-secondary" type="button" (click)="resetMasterFilters()">Сбросить фильтры</button>
+  </div>
 } @else {
-  <div class="empty-state"><h2>{{ mode === 'available' ? 'Новых заявок нет' : mode === 'assigned' ? 'Принятых заявок нет' : 'Заявок пока нет' }}</h2>
-    @if (mode === 'mine') { <p>Опишите проблему с техникой, и ваша заявка появится здесь.</p><a class="button button-primary" routerLink="/requests/new">Оставить заявку</a> }
+  <div class="request-list">
+    @for (item of masterFilteredItems(); track item.id) {
+      <article class="request-card" [class.master-card-completed]="item.status === 'completed'">
+        <div class="request-header">
+          <div class="request-meta">
+            <span class="request-number">{{ item.requestNumber }}</span>
+            <span>Создана {{ formatDateTime(item.createdAt) }}</span>
+          </div>
+          <span class="request-status status-{{ item.status }}">
+            <span class="status-dot" aria-hidden="true"></span>
+            {{ statusLabels[item.status] }}
+          </span>
+        </div>
+
+        <div class="request-body">
+          <h2>{{ item.deviceType }} · {{ item.brandModel }}</h2>
+          <p>{{ item.description }}</p>
+          @if (item.comment) {
+            <p class="request-comment">Комментарий клиента: {{ item.comment }}</p>
+          }
+        </div>
+
+        <div class="request-footer">
+          <div class="request-timeline">
+            <a class="master-phone-link" [href]="'tel:' + phoneHref(item.contactPhone)">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              <span>{{ item.contactPhone }}</span>
+            </a>
+            @if (item.acceptedAt) {
+              <span>Принята: {{ formatDateTime(item.acceptedAt) }}</span>
+            }
+            @if (item.completedAt) {
+              <span>Завершена: {{ formatDateTime(item.completedAt) }}</span>
+            }
+          </div>
+
+          @if (mode === 'available') {
+            <button class="button button-primary" type="button" [disabled]="busyId() === item.id" (click)="act(item.id)">
+              {{ busyId() === item.id ? 'Принятие…' : 'Принять в работу' }}
+            </button>
+          }
+
+          @if (mode === 'assigned' && item.status === 'accepted') {
+            @if (confirmCompleteId() === item.id) {
+              <div class="confirm-inline-actions">
+                <button class="button button-secondary" type="button" [disabled]="busyId() === item.id" (click)="cancelCompleteConfirm()">
+                  Отмена
+                </button>
+                <button class="button button-primary" type="button" [disabled]="busyId() === item.id" (click)="act(item.id)">
+                  {{ busyId() === item.id ? 'Завершение…' : 'Подтвердить завершение' }}
+                </button>
+              </div>
+            } @else {
+              <button class="button button-primary" type="button" [disabled]="busyId() === item.id" (click)="requestCompleteConfirm(item.id)">
+                Завершить ремонт
+              </button>
+            }
+          }
+        </div>
+      </article>
+    }
   </div>
 }
