@@ -1,36 +1,43 @@
 import { DOCUMENT } from '@angular/common';
 import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { RepairRequestStatus, USER_ROLE_LABELS, formatDateTime } from '../../models/masterdesk.models';
-import { AuthService } from '../../services/auth.service';
+import { I18nService } from '../../core/i18n/i18n.service';
+import { TranslationKey } from '../../core/i18n/i18n.types';
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
+import { AuthService, LocalizedApiError } from '../../services/auth.service';
 import { RepairRequestService } from '../../services/repair-request.service';
 import { NotificationService } from '../../shared/notification.service';
 import { registerTabResumeRefresh } from '../../shared/tab-resume';
 
+interface DashboardErrorState {
+  key?: TranslationKey;
+  raw?: string;
+}
+
 @Component({
   selector: 'app-client-dashboard',
-  imports: [RouterLink],
+  imports: [RouterLink, TranslatePipe],
   templateUrl: './client-dashboard.html',
   styleUrl: './client-dashboard.scss',
 })
 export class ClientDashboardPage implements OnInit {
   readonly auth = inject(AuthService);
+  readonly i18n = inject(I18nService);
   private readonly repairRequests = inject(RepairRequestService);
   private readonly notification = inject(NotificationService);
   private readonly document = inject(DOCUMENT);
   private readonly destroyRef = inject(DestroyRef);
   private reloadInFlight = false;
+  private readonly errorState = signal<DashboardErrorState | null>(null);
 
   readonly loading = signal(true);
   readonly refreshing = signal(false);
-  readonly error = signal('');
-  readonly roleLabels = USER_ROLE_LABELS;
-  readonly formatDateTime = formatDateTime;
-  readonly statusLabels: Record<RepairRequestStatus, string> = {
-    new: 'Новая',
-    accepted: 'Принята',
-    completed: 'Завершена',
-  };
+  readonly error = computed(() => {
+    const state = this.errorState();
+    if (!state) return '';
+    if (state.key) return this.i18n.t(state.key);
+    return this.i18n.translateApiError(state.raw, 'dashboard.loadErrorFallback');
+  });
 
   readonly allRequests = this.repairRequests.requests;
   readonly totalCount = computed(() => this.allRequests().length);
@@ -62,7 +69,7 @@ export class ClientDashboardPage implements OnInit {
     if (!preserveData) {
       if (this.allRequests().length === 0) this.loading.set(true);
       else this.refreshing.set(true);
-      this.error.set('');
+      this.errorState.set(null);
     } else {
       this.refreshing.set(true);
     }
@@ -70,9 +77,16 @@ export class ClientDashboardPage implements OnInit {
     try {
       await this.repairRequests.loadMine(preserveData);
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Не удалось загрузить данные кабинета';
-      if (preserveData) this.notification.error(message);
-      else this.error.set(message);
+      if (preserveData) {
+        const message = err instanceof Error ? err.message : this.i18n.t('dashboard.loadErrorFallback');
+        this.notification.error(message);
+      } else if (err instanceof LocalizedApiError) {
+        this.errorState.set(err.isNetworkError ? { key: 'api.error.network' } : { raw: err.rawMessage });
+      } else if (err instanceof Error) {
+        this.errorState.set({ raw: err.message });
+      } else {
+        this.errorState.set({ key: 'dashboard.loadErrorFallback' });
+      }
     } finally {
       this.loading.set(false);
       this.refreshing.set(false);

@@ -1,4 +1,5 @@
 import { computed, Injectable, OnDestroy, signal } from '@angular/core';
+import { TranslationKey, TranslationParams } from '../core/i18n/i18n.types';
 
 export type NotificationVariant = 'success' | 'error' | 'warning' | 'info';
 
@@ -6,6 +7,8 @@ export interface ToastItem {
   id: number;
   message: string;
   variant: NotificationVariant;
+  key?: TranslationKey;
+  params?: TranslationParams;
 }
 
 interface ToastTimerState {
@@ -47,6 +50,22 @@ export class NotificationService implements OnDestroy {
 
   info(message: string): void {
     this.show(message, 'info');
+  }
+
+  successKey(key: TranslationKey, params?: TranslationParams): void {
+    this.show(key, 'success', key, params);
+  }
+
+  errorKey(key: TranslationKey, params?: TranslationParams): void {
+    this.show(key, 'error', key, params);
+  }
+
+  warningKey(key: TranslationKey, params?: TranslationParams): void {
+    this.show(key, 'warning', key, params);
+  }
+
+  infoKey(key: TranslationKey, params?: TranslationParams): void {
+    this.show(key, 'info', key, params);
   }
 
   dismiss(id: number): void {
@@ -95,14 +114,19 @@ export class NotificationService implements OnDestroy {
     this.clear();
   }
 
-  private show(message: string, variant: NotificationVariant): void {
+  private show(
+    message: string,
+    variant: NotificationVariant,
+    key?: TranslationKey,
+    params?: TranslationParams,
+  ): void {
     const current = this.toasts();
-    if (current.some((item) => item.variant === variant && item.message === message)) {
+    if (current.some((item) => item.variant === variant && item.message === message && item.key === key)) {
       return;
     }
 
     const id = this.nextId++;
-    const nextList = [...current, { id, message, variant }];
+    const nextList = [...current, { id, message, variant, key, params }];
     while (nextList.length > MAX_TOASTS) {
       const evicted = nextList.shift();
       if (evicted) this.clearTimer(evicted.id);

@@ -1,18 +1,22 @@
 import { DOCUMENT } from '@angular/common';
 import { Component, computed, ElementRef, HostListener, inject, OnDestroy, signal, ViewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Product, ProductCategory, ProductCondition, formatMoney } from '../../models/masterdesk.models';
+import { I18nService } from '../../core/i18n/i18n.service';
+import { TranslationKey } from '../../core/i18n/i18n.types';
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
+import { Product, ProductCategory, ProductCondition } from '../../models/masterdesk.models';
 import { MOCK_PRODUCTS } from '../../services/mock-products';
 
 export type SortOption = 'default' | 'price-asc' | 'price-desc' | 'name-asc';
 
 @Component({
   selector: 'app-shop',
-  imports: [RouterLink],
+  imports: [RouterLink, TranslatePipe],
   templateUrl: './shop.html',
 })
 export class ShopPage implements OnDestroy {
   private readonly document = inject(DOCUMENT);
+  readonly i18n = inject(I18nService);
 
   @ViewChild('filterDrawerEl') private filterDrawerEl?: ElementRef<HTMLElement>;
   @ViewChild('quickViewDrawerEl') private quickViewDrawerEl?: ElementRef<HTMLElement>;
@@ -20,16 +24,16 @@ export class ShopPage implements OnDestroy {
   readonly categories: ProductCategory[] = [
     'Ноутбуки', 'Компьютеры', 'Мониторы', 'Смартфоны', 'Комплектующие', 'Периферия',
   ];
-  readonly conditions: { label: string; value: 'all' | ProductCondition }[] = [
-    { label: 'Все', value: 'all' },
-    { label: 'Новые', value: 'new' },
-    { label: 'Восстановленные', value: 'refurbished' },
+  readonly conditions: { labelKey: TranslationKey; value: 'all' | ProductCondition }[] = [
+    { labelKey: 'shop.condition.all', value: 'all' },
+    { labelKey: 'shop.condition.newPlural', value: 'new' },
+    { labelKey: 'shop.condition.refurbishedPlural', value: 'refurbished' },
   ];
-  readonly sortOptions: { label: string; value: SortOption }[] = [
-    { label: 'По умолчанию', value: 'default' },
-    { label: 'Сначала дешёвые', value: 'price-asc' },
-    { label: 'Сначала дорогие', value: 'price-desc' },
-    { label: 'По названию', value: 'name-asc' },
+  readonly sortOptions: { labelKey: TranslationKey; value: SortOption }[] = [
+    { labelKey: 'shop.sort.default', value: 'default' },
+    { labelKey: 'shop.sort.priceAsc', value: 'price-asc' },
+    { labelKey: 'shop.sort.priceDesc', value: 'price-desc' },
+    { labelKey: 'shop.sort.nameAsc', value: 'name-asc' },
   ];
 
   readonly totalCount = MOCK_PRODUCTS.length;
@@ -55,25 +59,27 @@ export class ShopPage implements OnDestroy {
   readonly selectedProduct = signal<Product | null>(null);
   private lastFocusedElement: HTMLElement | null = null;
 
-  readonly products = computed(() =>
-    this.filterAndSort(
+  readonly products = computed(() => {
+    this.i18n.locale();
+    return this.filterAndSort(
       this.appliedCategories(),
       this.appliedCondition(),
       this.appliedMinPrice(),
       this.appliedMaxPrice(),
       this.appliedSort(),
-    ),
-  );
+    );
+  });
 
-  readonly draftProducts = computed(() =>
-    this.filterAndSort(
+  readonly draftProducts = computed(() => {
+    this.i18n.locale();
+    return this.filterAndSort(
       this.draftCategories(),
       this.draftCondition(),
       this.draftMinPrice(),
       this.draftMaxPrice(),
       this.draftSort(),
-    ),
-  );
+    );
+  });
 
   readonly activeFilterCount = computed(() => {
     let count = this.appliedCategories().length;
@@ -99,8 +105,6 @@ export class ShopPage implements OnDestroy {
     const product = this.selectedProduct();
     return product ? product.specs.split(',').map((item) => item.trim()).filter(Boolean) : [];
   });
-
-  readonly formatMoney = formatMoney;
 
   ngOnDestroy(): void {
     this.unlockScroll();
@@ -174,8 +178,8 @@ export class ShopPage implements OnDestroy {
     this.draftMaxPrice.set(clamped);
   }
 
-  sortLabel(value: SortOption): string {
-    return this.sortOptions.find((item) => item.value === value)?.label ?? '';
+  sortLabelKey(value: SortOption): TranslationKey {
+    return this.sortOptions.find((item) => item.value === value)?.labelKey ?? 'shop.sort.default';
   }
 
   openQuickView(product: Product): void {
@@ -228,7 +232,7 @@ export class ShopPage implements OnDestroy {
 
     if (sort === 'price-asc') return [...filtered].sort((a, b) => a.price - b.price);
     if (sort === 'price-desc') return [...filtered].sort((a, b) => b.price - a.price);
-    if (sort === 'name-asc') return [...filtered].sort((a, b) => a.name.localeCompare(b.name, 'ru'));
+    if (sort === 'name-asc') return [...filtered].sort((a, b) => this.i18n.compare(a.name, b.name));
     return filtered;
   }
 

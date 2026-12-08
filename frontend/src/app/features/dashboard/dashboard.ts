@@ -1,17 +1,19 @@
 import { Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { TranslationKey } from '../../core/i18n/i18n.types';
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
 
 export interface ServiceBookItem {
   id: string;
-  title: string;
-  summary: string;
-  description: string;
-  meta: string;
+  titleKey: TranslationKey;
+  summaryKey: TranslationKey;
+  descriptionKey: TranslationKey;
+  metaKey: TranslationKey;
 }
 
 @Component({
   selector: 'app-dashboard',
-  imports: [RouterLink],
+  imports: [RouterLink, TranslatePipe],
   templateUrl: './dashboard.html',
 })
 export class DashboardPage {
@@ -20,56 +22,56 @@ export class DashboardPage {
   readonly services: ServiceBookItem[] = [
     {
       id: 'diagnostics',
-      title: 'Диагностика техники',
-      summary: 'Комплексная проверка узлов и поиск причины неисправности',
-      description: 'Проводим аппаратную и программную диагностику ноутбуков, ПК и смартфонов: проверяем питание, материнскую плату, накопители, систему охлаждения и разъёмы. После проверки согласуем стоимость и сроки до начала работ.',
-      meta: 'Обычно 30–60 минут · Согласование до ремонта',
+      titleKey: 'home.service.diagnostics.title',
+      summaryKey: 'home.service.diagnostics.summary',
+      descriptionKey: 'home.service.diagnostics.description',
+      metaKey: 'home.service.diagnostics.meta',
     },
     {
       id: 'laptop-pc',
-      title: 'Ремонт ноутбуков и компьютеров',
-      summary: 'Восстановление после поломок, залития и перегрева',
-      description: 'Устраняем неисправности цепей питания, меняем матрицы, клавиатуры, петли, разъёмы и восстанавливаем систему охлаждения с заменой термоинтерфейса. Работаем аккуратно с сохранением пользовательских данных.',
-      meta: 'От 1 дня · Гарантия на выполненные работы',
+      titleKey: 'home.service.laptopPc.title',
+      summaryKey: 'home.service.laptopPc.summary',
+      descriptionKey: 'home.service.laptopPc.description',
+      metaKey: 'home.service.laptopPc.meta',
     },
     {
       id: 'smartphones',
-      title: 'Обслуживание смартфонов',
-      summary: 'Замена дисплеев, аккумуляторов и разъёмов зарядки',
-      description: 'Меняем повреждённые экраны, изношенные батареи, динамики, микрофоны и порты зарядки. Проверяем герметичность, датчики и стабильность работы всех модулей после сборки.',
-      meta: 'Частые работы в день обращения',
+      titleKey: 'home.service.smartphones.title',
+      summaryKey: 'home.service.smartphones.summary',
+      descriptionKey: 'home.service.smartphones.description',
+      metaKey: 'home.service.smartphones.meta',
     },
     {
       id: 'components',
-      title: 'Замена комплектующих',
-      summary: 'Подбор и установка проверенных деталей и модулей',
-      description: 'Подбираем совместимые накопители SSD, оперативную память, блоки питания, вентиляторы, матрицы и шлейфы. Проверяем стабильность под нагрузкой после установки каждой детали.',
-      meta: 'Проверка совместимости и стресс-тест',
+      titleKey: 'home.service.components.title',
+      summaryKey: 'home.service.components.summary',
+      descriptionKey: 'home.service.components.description',
+      metaKey: 'home.service.components.meta',
     },
     {
       id: 'software',
-      title: 'Установка и настройка программного обеспечения',
-      summary: 'Чистая установка ОС, драйверов и рабочих пакетов',
-      description: 'Устанавливаем и настраиваем операционную систему, актуальные драйверы, офисные и рабочие программы, переносим важные файлы со старого устройства и настраиваем резервное копирование.',
-      meta: 'Без лишнего ПО · Перенос данных по запросу',
+      titleKey: 'home.service.software.title',
+      summaryKey: 'home.service.software.summary',
+      descriptionKey: 'home.service.software.description',
+      metaKey: 'home.service.software.meta',
     },
     {
       id: 'upgrade',
-      title: 'Модернизация техники',
-      summary: 'Ускорение ноутбуков и ПК под актуальные задачи',
-      description: 'Увеличиваем объём оперативной памяти, переносим систему на быстрый NVMe SSD, обновляем процессор, видеокарту и охлаждение в стационарных ПК для комфортной работы и игр.',
-      meta: 'Заметный прирост скорости без покупки нового ПК',
+      titleKey: 'home.service.upgrade.title',
+      summaryKey: 'home.service.upgrade.summary',
+      descriptionKey: 'home.service.upgrade.description',
+      metaKey: 'home.service.upgrade.meta',
     },
   ];
 
   readonly leftServices = this.services.slice(0, 3);
   readonly rightServices = this.services.slice(3, 6);
 
-  readonly steps = [
-    'Вы оставляете заявку',
-    'Менеджер принимает обращение',
-    'Мастер проводит диагностику и ремонт',
-    'Вы получаете готовую технику',
+  readonly stepKeys: TranslationKey[] = [
+    'home.step1',
+    'home.step2',
+    'home.step3',
+    'home.step4',
   ];
 
   toggleService(id: string): void {

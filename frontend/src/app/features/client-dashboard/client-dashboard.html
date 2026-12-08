@@ -1,37 +1,37 @@
 <div class="page-heading">
   <div>
-    <h1>Добро пожаловать, {{ auth.displayName() }}</h1>
-    <p>Обзор ваших обращений, активных ремонтов и контактного профиля.</p>
+    <h1>{{ 'common.welcome' | t:{ name: auth.displayName() } }}</h1>
+    <p>{{ 'dashboard.subtitle' | t }}</p>
   </div>
   <div class="dashboard-header-actions">
-    <a class="button button-secondary" routerLink="/requests/my">Все заявки</a>
-    <a class="button button-primary" routerLink="/requests/new">Создать заявку</a>
+    <a class="button button-secondary" routerLink="/requests/my">{{ 'dashboard.allRequests' | t }}</a>
+    <a class="button button-primary" routerLink="/requests/new">{{ 'dashboard.createRequest' | t }}</a>
   </div>
 </div>
 
-<section class="kpi-grid" aria-label="Сводка по заявкам">
+<section class="kpi-grid" [attr.aria-label]="'dashboard.kpiAria' | t">
   <article class="kpi-card">
-    <span class="kpi-label">Всего заявок</span>
+    <span class="kpi-label">{{ 'dashboard.kpiTotalLabel' | t }}</span>
     <strong class="kpi-value">{{ loading() ? '—' : totalCount() }}</strong>
-    <span class="kpi-meta">За всё время</span>
+    <span class="kpi-meta">{{ 'dashboard.kpiTotalMeta' | t }}</span>
   </article>
 
   <article class="kpi-card">
-    <span class="kpi-label">Активные ремонты</span>
+    <span class="kpi-label">{{ 'dashboard.kpiActiveLabel' | t }}</span>
     <strong class="kpi-value">{{ loading() ? '—' : activeCount() }}</strong>
     <span class="kpi-meta">
       @if (loading()) {
-        Загрузка…
+        {{ 'common.loading' | t }}
       } @else {
-        {{ newCount() }} новых · {{ acceptedCount() }} в работе
+        {{ 'dashboard.kpiActiveMeta' | t:{ newCount: newCount(), acceptedCount: acceptedCount() } }}
       }
     </span>
   </article>
 
   <article class="kpi-card">
-    <span class="kpi-label">Завершённые</span>
+    <span class="kpi-label">{{ 'dashboard.kpiCompletedLabel' | t }}</span>
     <strong class="kpi-value">{{ loading() ? '—' : completedCount() }}</strong>
-    <span class="kpi-meta">Готовы и выполнены</span>
+    <span class="kpi-meta">{{ 'dashboard.kpiCompletedMeta' | t }}</span>
   </article>
 </section>
 
@@ -39,25 +39,25 @@
   <section class="dashboard-panel" aria-labelledby="recent-requests-heading">
     <div class="panel-header">
       <div>
-        <h2 id="recent-requests-heading">Последние заявки</h2>
-        <p>Недавние обращения и их текущий статус</p>
+        <h2 id="recent-requests-heading">{{ 'dashboard.recentHeading' | t }}</h2>
+        <p>{{ 'dashboard.recentSubtitle' | t }}</p>
       </div>
       @if (!loading() && totalCount() > 0) {
-        <a class="panel-link" routerLink="/requests/my">Смотреть все ({{ totalCount() }}) →</a>
+        <a class="panel-link" routerLink="/requests/my">{{ 'dashboard.viewAll' | t:{ count: totalCount() } }}</a>
       }
     </div>
 
     @if (loading()) {
-      <div class="skeleton-list" aria-busy="true" aria-label="Загрузка последних заявок">
+      <div class="skeleton-list" aria-busy="true" [attr.aria-label]="'dashboard.loadingAria' | t">
         @for (item of [1, 2, 3]; track item) {
           <div class="skeleton-card dashboard-skeleton"></div>
         }
       </div>
     } @else if (error()) {
       <div class="empty-state">
-        <h2>Не удалось загрузить заявки</h2>
+        <h2>{{ 'dashboard.loadErrorTitle' | t }}</h2>
         <p role="alert">{{ error() }}</p>
-        <button class="button button-secondary" type="button" (click)="reload()">Повторить</button>
+        <button class="button button-secondary" type="button" (click)="reload()">{{ 'common.retry' | t }}</button>
       </div>
     } @else if (recentRequests().length) {
       <div class="recent-list">
@@ -66,37 +66,37 @@
             <div class="recent-request-main">
               <div class="recent-request-top">
                 <span class="request-number">{{ item.requestNumber }}</span>
-                <span class="recent-request-date">Создана {{ formatDateTime(item.createdAt) }}</span>
+                <span class="recent-request-date">{{ 'dashboard.createdAt' | t:{ date: i18n.formatDateTime(item.createdAt) } }}</span>
               </div>
-              <h3>{{ item.deviceType }} · {{ item.brandModel }}</h3>
+              <h3>{{ i18n.deviceTypeLabel(item.deviceType) }} · {{ item.brandModel }}</h3>
               <p>{{ item.description }}</p>
               @if (item.completedAt) {
-                <span class="recent-request-subdate">Завершена {{ formatDateTime(item.completedAt) }}</span>
+                <span class="recent-request-subdate">{{ 'dashboard.completedAt' | t:{ date: i18n.formatDateTime(item.completedAt) } }}</span>
               } @else if (item.acceptedAt) {
-                <span class="recent-request-subdate">Принята мастером {{ formatDateTime(item.acceptedAt) }}</span>
+                <span class="recent-request-subdate">{{ 'dashboard.acceptedAt' | t:{ date: i18n.formatDateTime(item.acceptedAt) } }}</span>
               }
             </div>
 
             <span class="request-status status-{{ item.status }}">
               <span class="status-dot" aria-hidden="true"></span>
-              {{ statusLabels[item.status] }}
+              {{ i18n.statusLabel(item.status) }}
             </span>
           </article>
         }
       </div>
     } @else {
       <div class="empty-state">
-        <h2>Заявок пока нет</h2>
-        <p>Опишите неисправность устройства, чтобы передать его на диагностику и ремонт.</p>
-        <a class="button button-primary" routerLink="/requests/new">Создать первую заявку</a>
+        <h2>{{ 'dashboard.emptyTitle' | t }}</h2>
+        <p>{{ 'dashboard.emptyText' | t }}</p>
+        <a class="button button-primary" routerLink="/requests/new">{{ 'dashboard.emptyCta' | t }}</a>
       </div>
     }
   </section>
 
   <aside class="dashboard-panel profile-summary-card" aria-labelledby="profile-summary-heading">
     <div class="panel-header">
-      <h2 id="profile-summary-heading">Профиль клиента</h2>
-      <a class="panel-link" routerLink="/settings">Настройки</a>
+      <h2 id="profile-summary-heading">{{ 'dashboard.profileHeading' | t }}</h2>
+      <a class="panel-link" routerLink="/settings">{{ 'dashboard.profileSettings' | t }}</a>
     </div>
 
     @if (auth.user(); as user) {
@@ -104,22 +104,22 @@
         <div class="profile-avatar" aria-hidden="true">{{ userInitials() }}</div>
         <div class="profile-identity-text">
           <strong>{{ auth.displayName() }}</strong>
-          <span>&#64;{{ user.username }} · {{ roleLabels[user.role] }}</span>
+          <span>&#64;{{ user.username }} · {{ i18n.roleLabel(user.role) }}</span>
         </div>
       </div>
 
       <dl class="profile-details">
         <div class="profile-detail-row">
-          <dt>Email</dt>
-          <dd [class.is-muted]="!user.email">{{ user.email || 'Не указан' }}</dd>
+          <dt>{{ 'dashboard.profileEmail' | t }}</dt>
+          <dd [class.is-muted]="!user.email">{{ user.email || ('common.notSpecified' | t) }}</dd>
         </div>
         <div class="profile-detail-row">
-          <dt>Телефон</dt>
-          <dd [class.is-muted]="!user.phone">{{ user.phone || 'Не указан' }}</dd>
+          <dt>{{ 'dashboard.profilePhone' | t }}</dt>
+          <dd [class.is-muted]="!user.phone">{{ user.phone || ('common.notSpecified' | t) }}</dd>
         </div>
       </dl>
 
-      <a class="button button-secondary profile-edit-btn" routerLink="/settings">Редактировать профиль</a>
+      <a class="button button-secondary profile-edit-btn" routerLink="/settings">{{ 'dashboard.profileEdit' | t }}</a>
     }
   </aside>
 </div>

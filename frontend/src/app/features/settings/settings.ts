@@ -1,20 +1,21 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { I18nService } from '../../core/i18n/i18n.service';
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { AuthService } from '../../services/auth.service';
-import { USER_ROLE_LABELS } from '../../models/masterdesk.models';
 import { NotificationService } from '../../shared/notification.service';
 
 @Component({
   selector: 'app-settings',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, TranslatePipe],
   templateUrl: './settings.html',
   styleUrl: './settings.scss',
 })
 export class SettingsPage {
   readonly auth = inject(AuthService);
+  readonly i18n = inject(I18nService);
   private readonly notification = inject(NotificationService);
   private readonly fb = inject(FormBuilder);
-  readonly roleLabels = USER_ROLE_LABELS;
   readonly saving = signal(false);
 
   readonly userInitials = computed(() => {
@@ -48,7 +49,7 @@ export class SettingsPage {
     if (this.saving()) return;
     if (this.form.invalid || (this.form.controls.phone.value && this.form.controls.phone.value.replace(/\D/g, '').length < 10)) {
       this.form.markAllAsTouched();
-      this.notification.error('Проверьте email и номер телефона');
+      this.notification.error(this.i18n.t('settings.validationToast'));
       return;
     }
     const value = this.form.getRawValue();
@@ -61,9 +62,9 @@ export class SettingsPage {
         phone: value.phone.trim(),
       });
       this.form.markAsPristine();
-      this.notification.success('Изменения сохранены');
+      this.notification.success(this.i18n.t('settings.saveSuccess'));
     } catch (error) {
-      this.notification.error(error instanceof Error ? error.message : 'Не удалось сохранить профиль');
+      this.notification.error(error instanceof Error ? error.message : this.i18n.t('api.error.saveProfileFailed'));
     } finally {
       this.saving.set(false);
     }

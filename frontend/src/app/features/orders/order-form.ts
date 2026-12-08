@@ -3,7 +3,10 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { startWith } from 'rxjs';
-import { AuthService } from '../../services/auth.service';
+import { I18nService } from '../../core/i18n/i18n.service';
+import { TranslationKey } from '../../core/i18n/i18n.types';
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
+import { AuthService, LocalizedApiError } from '../../services/auth.service';
 import { RepairRequestService } from '../../services/repair-request.service';
 import { NotificationService } from '../../shared/notification.service';
 
@@ -13,12 +16,17 @@ function requiredNonWhitespace(control: AbstractControl<string>): ValidationErro
 
 export interface DeviceTypeOption {
   value: string;
-  label: string;
+  labelKey: TranslationKey;
+}
+
+interface SubmitErrorState {
+  key?: TranslationKey;
+  raw?: string;
 }
 
 @Component({
   selector: 'app-order-form',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, TranslatePipe],
   templateUrl: './order-form.html',
 })
 export class OrderFormPage {
@@ -27,18 +35,26 @@ export class OrderFormPage {
   private readonly requests = inject(RepairRequestService);
   private readonly router = inject(Router);
   private readonly notification = inject(NotificationService);
+  readonly i18n = inject(I18nService);
+  private readonly submitErrorState = signal<SubmitErrorState | null>(null);
 
+  // Canonical backend deviceType values (never translated in API payloads)
   readonly deviceTypes = ['Ноутбук', 'Компьютер', 'Смартфон', 'Монитор', 'Другое'];
   readonly deviceOptions: DeviceTypeOption[] = [
-    { value: 'Ноутбук', label: 'Ноутбук' },
-    { value: 'Компьютер', label: 'Компьютер' },
-    { value: 'Смартфон', label: 'Смартфон' },
-    { value: 'Монитор', label: 'Монитор' },
-    { value: 'Другое', label: 'Другое' },
+    { value: 'Ноутбук', labelKey: 'deviceType.laptop' },
+    { value: 'Компьютер', labelKey: 'deviceType.computer' },
+    { value: 'Смартфон', labelKey: 'deviceType.smartphone' },
+    { value: 'Монитор', labelKey: 'deviceType.monitor' },
+    { value: 'Другое', labelKey: 'deviceType.other' },
   ];
 
   readonly saving = signal(false);
-  readonly submitError = signal('');
+  readonly submitError = computed(() => {
+    const state = this.submitErrorState();
+    if (!state) return '';
+    if (state.key) return this.i18n.t(state.key);
+    return this.i18n.translateApiError(state.raw, 'api.error.createRequestFailed');
+  });
 
   readonly form = this.fb.nonNullable.group({
     deviceType: ['', Validators.required],
@@ -74,14 +90,14 @@ export class OrderFormPage {
 
   async submit(): Promise<void> {
     if (this.saving()) return;
-    this.submitError.set('');
+    this.submitErrorState.set(null);
     const value = this.form.getRawValue();
     if (!value.brandModel.trim()) this.form.controls.brandModel.setErrors({ required: true });
     if (!value.problem.trim()) this.form.controls.problem.setErrors({ required: true });
     if (value.phone.replace(/\D/g, '').length < 10) this.form.controls.phone.setErrors({ pattern: true });
     if (this.form.invalid) {
       this.form.markAllAsTouched();
-      this.notification.error('Проверьте обязательные поля заявки');
+      this.notification.error(this.i18n.t('requestForm.validationToast'));
       return;
     }
     if (!this.auth.user()) return;
@@ -94,12 +110,19 @@ export class OrderFormPage {
         contactPhone: value.phone.trim(),
         comment: value.comment.trim(),
       });
-      this.notification.success('Заявка отправлена');
+      this.notification.success(this.i18n.t('requestForm.submitSuccess'));
       await this.router.navigateByUrl('/requests/my');
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Не удалось отправить заявку';
-      this.submitError.set(message);
-      this.notification.error(message);
+      if (error instanceof LocalizedApiError) {
+        this.submitErrorState.set(error.isNetworkError ? { key: 'api.error.network' } : { raw: error.rawMessage });
+        this.notification.error(error.message);
+      } else if (error instanceof Error) {
+        this.submitErrorState.set({ raw: error.message });
+        this.notification.error(error.message);
+      } else {
+        this.submitErrorState.set({ key: 'api.error.createRequestFailed' });
+        this.notification.error(this.i18n.t('api.error.createRequestFailed'));
+      }
     } finally {
       this.saving.set(false);
     }

@@ -1,7 +1,7 @@
 <div class="page-heading">
   <div>
-    <h1>Магазин</h1>
-    <p>Примеры новой и восстановленной техники. Товары и цены показаны для демонстрации.</p>
+    <h1>{{ 'shop.title' | t }}</h1>
+    <p>{{ 'shop.subtitle' | t }}</p>
   </div>
 </div>
 
@@ -19,42 +19,42 @@
         <line x1="7" y1="12" x2="17" y2="12"/>
         <line x1="10" y1="18" x2="14" y2="18"/>
       </svg>
-      <span>Фильтры</span>
+      <span>{{ 'shop.filters' | t }}</span>
       @if (activeFilterCount() > 0) {
         <span class="filter-count-badge">{{ activeFilterCount() }}</span>
       }
     </button>
 
-    <span class="shop-count-pill">{{ products().length }} из {{ totalCount }}</span>
+    <span class="shop-count-pill">{{ 'common.countOf' | t:{ shown: products().length, total: totalCount } }}</span>
 
     @if (activeFilterCount() > 0) {
-      <button class="filter-clear-link" type="button" (click)="resetAllFilters()">Сбросить</button>
+      <button class="filter-clear-link" type="button" (click)="resetAllFilters()">{{ 'common.reset' | t }}</button>
     }
   </div>
 
   @if (activeFilterCount() > 0) {
-    <div class="active-filter-chips" aria-label="Активные фильтры">
+    <div class="active-filter-chips" [attr.aria-label]="'shop.activeFiltersAria' | t">
       @for (cat of appliedCategories(); track cat) {
         <button class="active-chip" type="button" (click)="removeAppliedCategory(cat)">
-          <span>{{ cat }}</span>
+          <span>{{ i18n.productCategoryLabel(cat) }}</span>
           <span aria-hidden="true">×</span>
         </button>
       }
       @if (appliedCondition() !== 'all') {
         <button class="active-chip" type="button" (click)="appliedCondition.set('all')">
-          <span>{{ appliedCondition() === 'new' ? 'Новые' : 'Восстановленные' }}</span>
+          <span>{{ (appliedCondition() === 'new' ? 'shop.condition.newPlural' : 'shop.condition.refurbishedPlural') | t }}</span>
           <span aria-hidden="true">×</span>
         </button>
       }
       @if (hasPriceFilter()) {
         <button class="active-chip" type="button" (click)="appliedMinPrice.set(minBound); appliedMaxPrice.set(maxBound)">
-          <span>{{ formatMoney(appliedMinPrice()) }} — {{ formatMoney(appliedMaxPrice()) }}</span>
+          <span>{{ i18n.formatMoney(appliedMinPrice()) }} — {{ i18n.formatMoney(appliedMaxPrice()) }}</span>
           <span aria-hidden="true">×</span>
         </button>
       }
       @if (appliedSort() !== 'default') {
         <button class="active-chip" type="button" (click)="appliedSort.set('default')">
-          <span>{{ sortLabel(appliedSort()) }}</span>
+          <span>{{ sortLabelKey(appliedSort()) | t }}</span>
           <span aria-hidden="true">×</span>
         </button>
       }
@@ -69,7 +69,7 @@
         <button
           class="product-card-media-trigger"
           type="button"
-          [attr.aria-label]="'Подробнее о ' + product.name"
+          [attr.aria-label]="'shop.detailsAbout' | t:{ name: product.name }"
           (click)="openQuickView(product)">
           <div class="product-image">
             <img [src]="product.imageUrl" [alt]="product.name" loading="lazy">
@@ -78,9 +78,9 @@
 
         <div class="product-info">
           <div class="product-top-meta">
-            <span class="product-category">{{ product.category }}</span>
+            <span class="product-category">{{ i18n.productCategoryLabel(product.category) }}</span>
             <span class="condition-tag" [class.condition-new]="product.condition === 'new'">
-              {{ product.condition === 'new' ? 'Новый' : 'Восстановленный' }}
+              {{ (product.condition === 'new' ? 'shop.condition.new' : 'shop.condition.refurbished') | t }}
             </span>
           </div>
 
@@ -88,9 +88,9 @@
           <p>{{ product.specs }}</p>
 
           <div class="product-footer">
-            <strong class="product-price">{{ formatMoney(product.price) }}</strong>
+            <strong class="product-price">{{ i18n.formatMoney(product.price) }}</strong>
             <button class="product-quick-btn" type="button" (click)="openQuickView(product)">
-              Подробнее
+              {{ 'shop.details' | t }}
             </button>
           </div>
         </div>
@@ -99,9 +99,9 @@
   </div>
 } @else {
   <div class="empty-state">
-    <h2>Товары не найдены</h2>
-    <p>По выбранным параметрам ничего не найдено. Сбросьте фильтры, чтобы увидеть весь каталог.</p>
-    <button class="button button-secondary" type="button" (click)="resetAllFilters()">Сбросить фильтры</button>
+    <h2>{{ 'shop.emptyTitle' | t }}</h2>
+    <p>{{ 'shop.emptyText' | t }}</p>
+    <button class="button button-secondary" type="button" (click)="resetAllFilters()">{{ 'common.resetFilters' | t }}</button>
   </div>
 }
 
@@ -118,10 +118,10 @@
       (click)="$event.stopPropagation()">
       <div class="drawer-header">
         <div>
-          <h2 id="filter-drawer-title" class="drawer-title">Фильтры</h2>
-          <span class="drawer-subtitle">Настройте подбор товаров</span>
+          <h2 id="filter-drawer-title" class="drawer-title">{{ 'shop.filters' | t }}</h2>
+          <span class="drawer-subtitle">{{ 'shop.filterDrawerSubtitle' | t }}</span>
         </div>
-        <button class="drawer-close" type="button" aria-label="Закрыть фильтры" (click)="closeFilters(true)">
+        <button class="drawer-close" type="button" [attr.aria-label]="'shop.closeFiltersAria' | t" (click)="closeFilters(true)">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
@@ -129,12 +129,12 @@
       <div class="drawer-body">
         <section class="filter-section" aria-labelledby="filter-cat-heading">
           <div class="filter-section-head">
-            <h3 id="filter-cat-heading">Тип устройства</h3>
+            <h3 id="filter-cat-heading">{{ 'shop.deviceTypeHeading' | t }}</h3>
             @if (draftCategories().length > 0) {
-              <button class="filter-section-clear" type="button" (click)="draftCategories.set([])">Все</button>
+              <button class="filter-section-clear" type="button" (click)="draftCategories.set([])">{{ 'shop.condition.all' | t }}</button>
             }
           </div>
-          <div class="filter-chip-grid" role="group" aria-label="Тип устройства">
+          <div class="filter-chip-grid" role="group" [attr.aria-label]="'shop.deviceTypeHeading' | t">
             @for (cat of categories; track cat) {
               <button
                 type="button"
@@ -142,22 +142,22 @@
                 [class.selected]="draftCategories().includes(cat)"
                 [attr.aria-pressed]="draftCategories().includes(cat)"
                 (click)="toggleDraftCategory(cat)">
-                {{ cat }}
+                {{ i18n.productCategoryLabel(cat) }}
               </button>
             }
           </div>
         </section>
 
         <section class="filter-section" aria-labelledby="filter-cond-heading">
-          <h3 id="filter-cond-heading">Состояние</h3>
-          <div class="segmented-control segmented-control-full" role="group" aria-label="Состояние">
+          <h3 id="filter-cond-heading">{{ 'shop.conditionHeading' | t }}</h3>
+          <div class="segmented-control segmented-control-full" role="group" [attr.aria-label]="'shop.conditionHeading' | t">
             @for (item of conditions; track item.value) {
               <button
                 type="button"
                 [class.selected]="draftCondition() === item.value"
                 [attr.aria-pressed]="draftCondition() === item.value"
                 (click)="draftCondition.set(item.value)">
-                {{ item.label }}
+                {{ item.labelKey | t }}
               </button>
             }
           </div>
@@ -165,13 +165,13 @@
 
         <section class="filter-section" aria-labelledby="filter-price-heading">
           <div class="filter-section-head">
-            <h3 id="filter-price-heading">Цена</h3>
-            <span class="price-range-readout">{{ formatMoney(draftMinPrice()) }} — {{ formatMoney(draftMaxPrice()) }}</span>
+            <h3 id="filter-price-heading">{{ 'shop.priceHeading' | t }}</h3>
+            <span class="price-range-readout">{{ i18n.formatMoney(draftMinPrice()) }} — {{ i18n.formatMoney(draftMaxPrice()) }}</span>
           </div>
 
           <div class="price-inputs-row">
             <label class="price-input-field">
-              <span>От, ₸</span>
+              <span>{{ 'shop.priceFrom' | t }}</span>
               <input
                 type="number"
                 [min]="minBound"
@@ -181,7 +181,7 @@
                 (input)="setDraftMinPrice($any($event.target).value)">
             </label>
             <label class="price-input-field">
-              <span>До, ₸</span>
+              <span>{{ 'shop.priceTo' | t }}</span>
               <input
                 type="number"
                 [min]="draftMinPrice()"
@@ -203,7 +203,7 @@
             <input
               class="price-range-input"
               type="range"
-              aria-label="Минимальная цена"
+              [attr.aria-label]="'shop.minPriceAria' | t"
               [min]="minBound"
               [max]="maxBound"
               step="1000"
@@ -212,7 +212,7 @@
             <input
               class="price-range-input"
               type="range"
-              aria-label="Максимальная цена"
+              [attr.aria-label]="'shop.maxPriceAria' | t"
               [min]="minBound"
               [max]="maxBound"
               step="1000"
@@ -222,8 +222,8 @@
         </section>
 
         <section class="filter-section" aria-labelledby="filter-sort-heading">
-          <h3 id="filter-sort-heading">Сортировка</h3>
-          <div class="sort-option-list" role="radiogroup" aria-label="Сортировка">
+          <h3 id="filter-sort-heading">{{ 'shop.sortHeading' | t }}</h3>
+          <div class="sort-option-list" role="radiogroup" [attr.aria-label]="'shop.sortHeading' | t">
             @for (option of sortOptions; track option.value) {
               <button
                 type="button"
@@ -232,7 +232,7 @@
                 [class.selected]="draftSort() === option.value"
                 [attr.aria-checked]="draftSort() === option.value"
                 (click)="draftSort.set(option.value)">
-                <span>{{ option.label }}</span>
+                <span>{{ option.labelKey | t }}</span>
                 <span class="sort-radio-dot" aria-hidden="true"></span>
               </button>
             }
@@ -241,9 +241,9 @@
       </div>
 
       <div class="drawer-footer">
-        <button class="button button-secondary" type="button" (click)="resetDraftFilters()">Сбросить</button>
+        <button class="button button-secondary" type="button" (click)="resetDraftFilters()">{{ 'common.reset' | t }}</button>
         <button class="button button-primary" type="button" (click)="applyFilters()">
-          Показать товары ({{ draftProducts().length }})
+          {{ 'shop.showProducts' | t:{ count: draftProducts().length } }}
         </button>
       </div>
     </aside>
@@ -261,8 +261,8 @@
       tabindex="-1"
       (click)="$event.stopPropagation()">
       <div class="drawer-header">
-        <span class="drawer-kicker">{{ product.category }}</span>
-        <button class="drawer-close" type="button" aria-label="Закрыть просмотр" (click)="closeQuickView()">
+        <span class="drawer-kicker">{{ i18n.productCategoryLabel(product.category) }}</span>
+        <button class="drawer-close" type="button" [attr.aria-label]="'shop.closeQuickViewAria' | t" (click)="closeQuickView()">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
@@ -274,14 +274,14 @@
 
         <div class="drawer-title-row">
           <span class="condition-tag" [class.condition-new]="product.condition === 'new'">
-            {{ product.condition === 'new' ? 'Новый' : 'Восстановленный' }}
+            {{ (product.condition === 'new' ? 'shop.condition.new' : 'shop.condition.refurbished') | t }}
           </span>
           <h2 id="quick-view-title">{{ product.name }}</h2>
-          <strong class="drawer-price">{{ formatMoney(product.price) }}</strong>
+          <strong class="drawer-price">{{ i18n.formatMoney(product.price) }}</strong>
         </div>
 
         <div class="drawer-section">
-          <h3>Характеристики</h3>
+          <h3>{{ 'shop.specsHeading' | t }}</h3>
           <ul class="drawer-specs">
             @for (spec of selectedSpecs(); track spec) {
               <li>{{ spec }}</li>
@@ -290,13 +290,13 @@
         </div>
 
         <p class="drawer-note">
-          Демонстрационный каталог MasterDesk. Цены и наличие приведены для ознакомления.
+          {{ 'shop.demoNote' | t }}
         </p>
       </div>
 
       <div class="drawer-footer">
-        <button class="button button-secondary" type="button" (click)="closeQuickView()">Закрыть</button>
-        <a class="button button-primary" routerLink="/requests/new" (click)="closeQuickView()">Заказать настройку</a>
+        <button class="button button-secondary" type="button" (click)="closeQuickView()">{{ 'common.close' | t }}</button>
+        <a class="button button-primary" routerLink="/requests/new" (click)="closeQuickView()">{{ 'shop.orderSetup' | t }}</a>
       </div>
     </aside>
   </div>

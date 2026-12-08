@@ -1,11 +1,20 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink, RouterLinkActive } from '@angular/router';
-import { AuthService } from '../../services/auth.service';
+import { I18nService } from '../../core/i18n/i18n.service';
+import { TranslationKey } from '../../core/i18n/i18n.types';
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
+import { AuthService, LocalizedApiError } from '../../services/auth.service';
+
+interface AuthErrorState {
+  key?: TranslationKey;
+  raw?: string;
+  fallbackKey?: TranslationKey;
+}
 
 @Component({
   selector: 'app-auth',
-  imports: [ReactiveFormsModule, RouterLink, RouterLinkActive],
+  imports: [ReactiveFormsModule, RouterLink, RouterLinkActive, TranslatePipe],
   templateUrl: './auth.html',
   styleUrl: './auth.scss',
 })
@@ -14,9 +23,18 @@ export class AuthPage {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly i18n = inject(I18nService);
+  private readonly errorState = signal<AuthErrorState | null>(null);
+
   readonly registration = this.route.snapshot.routeConfig?.path === 'register';
   readonly returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
-  readonly error = signal('');
+  readonly error = computed(() => {
+    const state = this.errorState();
+    if (!state) return '';
+    if (state.key) return this.i18n.t(state.key);
+    const fallback: TranslationKey = state.fallbackKey ?? (this.registration ? 'api.error.registerFailed' : 'api.error.loginFailed');
+    return this.i18n.translateApiError(state.raw, fallback);
+  });
   readonly saving = signal(false);
   readonly showPassword = signal(false);
   readonly showConfirmPassword = signal(false);
@@ -29,7 +47,7 @@ export class AuthPage {
 
   async submit(): Promise<void> {
     if (this.saving()) return;
-    this.error.set('');
+    this.errorState.set(null);
     const value = this.form.getRawValue();
     if (!value.username.trim()) this.form.controls.username.setErrors({ required: true });
     if (this.form.invalid) {
@@ -38,7 +56,7 @@ export class AuthPage {
     }
     if (this.registration && value.password !== value.confirmPassword) {
       this.form.controls.confirmPassword.setErrors({ mismatch: true });
-      this.error.set('Пароли не совпадают');
+      this.errorState.set({ key: 'auth.passwordsMismatch' });
       return;
     }
     this.saving.set(true);
@@ -49,7 +67,17 @@ export class AuthPage {
       const destination = this.returnUrl?.startsWith('/') && !this.returnUrl.startsWith('//') ? this.returnUrl : fallback;
       await this.router.navigateByUrl(destination);
     } catch (error) {
-      this.error.set(error instanceof Error ? error.message : 'Не удалось войти. Попробуйте ещё раз.');
+      if (error instanceof LocalizedApiError) {
+        if (error.isNetworkError) {
+          this.errorState.set({ key: 'api.error.network' });
+        } else {
+          this.errorState.set({ raw: error.rawMessage, fallbackKey: error.fallbackKey });
+        }
+      } else if (error instanceof Error) {
+        this.errorState.set({ raw: error.message });
+      } else {
+        this.errorState.set({ key: this.registration ? 'api.error.registerFailed' : 'api.error.loginFailed' });
+      }
     } finally {
       this.saving.set(false);
     }

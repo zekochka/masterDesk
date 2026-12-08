@@ -1,14 +1,16 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+import { I18nService } from '../core/i18n/i18n.service';
 import { RepairRequest } from '../models/masterdesk.models';
-import { apiError } from './auth.service';
+import { localizedApiError } from './auth.service';
 
 export type CreateRepairRequest = Pick<RepairRequest, 'deviceType' | 'brandModel' | 'description' | 'contactPhone' | 'comment'>;
 
 @Injectable({ providedIn: 'root' })
 export class RepairRequestService {
   private readonly http = inject(HttpClient);
+  private readonly i18n = inject(I18nService);
   readonly requests = signal<RepairRequest[]>([]);
 
   async loadMine(preserveOnError = false): Promise<void> { await this.load('/api/requests/me', preserveOnError); }
@@ -19,7 +21,7 @@ export class RepairRequestService {
     try {
       return await firstValueFrom(this.http.post<RepairRequest>('/api/requests', input));
     } catch (error) {
-      throw apiError(error, 'Не удалось отправить заявку');
+      throw localizedApiError(error, this.i18n, 'api.error.createRequestFailed');
     }
   }
 
@@ -38,7 +40,7 @@ export class RepairRequestService {
       this.requests.set(await firstValueFrom(this.http.get<RepairRequest[]>(url)));
     } catch (error) {
       if (!preserveOnError) this.requests.set([]);
-      throw apiError(error, 'Не удалось загрузить заявки');
+      throw localizedApiError(error, this.i18n, 'api.error.loadRequestsFailed');
     }
   }
 
@@ -46,7 +48,7 @@ export class RepairRequestService {
     try {
       await firstValueFrom(this.http.patch(`/api/requests/${id}/${action}`, {}));
     } catch (error) {
-      throw apiError(error, 'Не удалось изменить статус заявки');
+      throw localizedApiError(error, this.i18n, 'api.error.updateRequestFailed');
     }
   }
 }

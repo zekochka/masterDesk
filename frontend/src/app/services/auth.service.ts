@@ -1,9 +1,23 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+import { I18nService } from '../core/i18n/i18n.service';
+import { TranslationKey } from '../core/i18n/i18n.types';
 import { User } from '../models/masterdesk.models';
 
 interface AuthResponse { token: string; user: User }
+
+export class LocalizedApiError extends Error {
+  constructor(
+    message: string,
+    readonly fallbackKey: TranslationKey,
+    readonly rawMessage?: string,
+    readonly isNetworkError = false,
+  ) {
+    super(message);
+    this.name = 'LocalizedApiError';
+  }
+}
 
 export function apiError(error: unknown, fallback: string): Error {
   if (error instanceof HttpErrorResponse) {
@@ -12,9 +26,33 @@ export function apiError(error: unknown, fallback: string): Error {
   return error instanceof Error ? error : new Error(fallback);
 }
 
+export function localizedApiError(
+  error: unknown,
+  i18n: I18nService,
+  fallbackKey: TranslationKey,
+): Error {
+  if (error instanceof HttpErrorResponse) {
+    if (error.status === 0) {
+      return new LocalizedApiError(i18n.t('api.error.network'), 'api.error.network', undefined, true);
+    }
+    const raw = typeof error.error?.error === 'string'
+      ? error.error.error
+      : typeof error.error?.message === 'string'
+        ? error.error.message
+        : undefined;
+    const translated = i18n.translateApiError(raw, fallbackKey);
+    return new LocalizedApiError(translated, fallbackKey, raw);
+  }
+  if (error instanceof Error) {
+    return error;
+  }
+  return new LocalizedApiError(i18n.t(fallbackKey), fallbackKey);
+}
+
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly http = inject(HttpClient);
+  private readonly i18n = inject(I18nService);
   private readonly sessionKey = 'masterdesk-api-session';
   readonly user = signal<User | null>(this.restoreSession());
   readonly displayName = computed(() => {
@@ -33,7 +71,7 @@ export class AuthService {
       }));
       this.startSession(response);
     } catch (error) {
-      throw apiError(error, 'Не удалось зарегистрироваться');
+      throw localizedApiError(error, this.i18n, 'api.error.registerFailed');
     }
   }
 
@@ -44,7 +82,7 @@ export class AuthService {
       }));
       this.startSession(response);
     } catch (error) {
-      throw apiError(error, 'Не удалось войти');
+      throw localizedApiError(error, this.i18n, 'api.error.loginFailed');
     }
   }
 
@@ -63,7 +101,7 @@ export class AuthService {
       const user = await firstValueFrom(this.http.put<User>('/api/users/me', profile));
       this.setUser(user);
     } catch (error) {
-      throw apiError(error, 'Не удалось сохранить профиль');
+      throw localizedApiError(error, this.i18n, 'api.error.saveProfileFailed');
     }
   }
 

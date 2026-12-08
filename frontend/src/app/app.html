@@ -1,20 +1,20 @@
 <div class="app-shell">
   @if (menuOpen()) {
-    <button class="sidebar-backdrop" type="button" aria-label="Закрыть меню" (click)="closeMenu()"></button>
+    <button class="sidebar-backdrop" type="button" [attr.aria-label]="'a11y.closeMenu' | t" (click)="closeMenu()"></button>
   }
 
-  <aside class="sidebar" [class.sidebar-open]="menuOpen()" [class.sidebar-animate]="menuAnimate()" (transitionend)="onSidebarTransitionEnd()" aria-label="Боковая панель">
-    <a class="brand" routerLink="/" (click)="menuOpen.set(false)" aria-label="MasterDesk — главная">
+  <aside class="sidebar" [class.sidebar-open]="menuOpen()" [class.sidebar-animate]="menuAnimate()" (transitionend)="onSidebarTransitionEnd()" [attr.aria-label]="'a11y.sidebar' | t">
+    <a class="brand" routerLink="/" (click)="menuOpen.set(false)" [attr.aria-label]="'a11y.brandHome' | t">
       <span class="brand-mark" aria-hidden="true">M</span>
       <span>MasterDesk</span>
     </a>
 
-    <nav class="sidebar-nav" aria-label="Главная навигация">
+    <nav class="sidebar-nav" [attr.aria-label]="'a11y.mainNav' | t">
       <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="closeMenu()">
         <span class="nav-icon" aria-hidden="true">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
         </span>
-        <span>Главная</span>
+        <span>{{ 'nav.home' | t }}</span>
       </a>
 
       @if (auth.user()?.role === 'User') {
@@ -22,7 +22,7 @@
           <span class="nav-icon" aria-hidden="true">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
           </span>
-          <span>Кабинет</span>
+          <span>{{ 'nav.dashboard' | t }}</span>
         </a>
       }
 
@@ -30,14 +30,14 @@
         <span class="nav-icon" aria-hidden="true">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/><path d="M9 4v16"/></svg>
         </span>
-        <span>Магазин</span>
+        <span>{{ 'nav.shop' | t }}</span>
       </a>
 
-      <button class="nav-parent" type="button" [class.active]="section() === 'Заявки'" [attr.aria-expanded]="requestsOpen()" (click)="requestsOpen.set(!requestsOpen())">
+      <button class="nav-parent" type="button" [class.active]="section() === 'requests'" [attr.aria-expanded]="requestsOpen()" (click)="requestsOpen.set(!requestsOpen())">
         <span class="nav-icon" aria-hidden="true">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6"/><path d="M9 16h4"/></svg>
         </span>
-        <span>Заявки</span>
+        <span>{{ 'nav.requests' | t }}</span>
         <span class="nav-chevron" [class.rotated]="requestsOpen()" aria-hidden="true">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
         </span>
@@ -46,11 +46,11 @@
       <div class="nav-submenu" [class.open]="requestsOpen()" [attr.aria-hidden]="!requestsOpen()">
         <div class="nav-submenu-inner">
           @if (auth.user()?.role === 'Master') {
-            <a routerLink="/requests/available" routerLinkActive="active" [attr.tabindex]="requestsOpen() ? 0 : -1" (click)="menuOpen.set(false)">Новые заявки</a>
-            <a routerLink="/requests/assigned" routerLinkActive="active" [attr.tabindex]="requestsOpen() ? 0 : -1" (click)="menuOpen.set(false)">Мои ремонты</a>
+            <a routerLink="/requests/available" routerLinkActive="active" [attr.tabindex]="requestsOpen() ? 0 : -1" (click)="menuOpen.set(false)">{{ 'nav.requestsAvailable' | t }}</a>
+            <a routerLink="/requests/assigned" routerLinkActive="active" [attr.tabindex]="requestsOpen() ? 0 : -1" (click)="menuOpen.set(false)">{{ 'nav.requestsAssigned' | t }}</a>
           } @else {
-            <a routerLink="/requests/new" routerLinkActive="active" [attr.tabindex]="requestsOpen() ? 0 : -1" (click)="menuOpen.set(false)">Создать заявку</a>
-            <a routerLink="/requests/my" routerLinkActive="active" [attr.tabindex]="requestsOpen() ? 0 : -1" (click)="menuOpen.set(false)">Мои заявки</a>
+            <a routerLink="/requests/new" routerLinkActive="active" [attr.tabindex]="requestsOpen() ? 0 : -1" (click)="menuOpen.set(false)">{{ 'nav.requestsNew' | t }}</a>
+            <a routerLink="/requests/my" routerLinkActive="active" [attr.tabindex]="requestsOpen() ? 0 : -1" (click)="menuOpen.set(false)">{{ 'nav.requestsMy' | t }}</a>
           }
         </div>
       </div>
@@ -59,7 +59,7 @@
         <span class="nav-icon" aria-hidden="true">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         </span>
-        <span>Настройки</span>
+        <span>{{ 'nav.settings' | t }}</span>
       </a>
     </nav>
 
@@ -69,31 +69,34 @@
           <div class="account-avatar" aria-hidden="true">{{ initials() }}</div>
           <div class="account-details">
             <strong>{{ auth.displayName() }}</strong>
-            <span>{{ roleLabels[user.role] }}</span>
+            <span>{{ i18n.roleLabel(user.role) }}</span>
           </div>
         </div>
         <button class="logout-button" type="button" (click)="logout()">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-          <span>Выйти</span>
+          <span>{{ 'nav.signOut' | t }}</span>
         </button>
-      } @else if (section() !== 'Вход' && section() !== 'Регистрация') {
-        <p class="sidebar-account-hint">Личный кабинет</p>
-        <a class="button button-primary account-login" routerLink="/login" (click)="closeMenu()">Войти</a>
+      } @else if (section() !== 'login' && section() !== 'register') {
+        <p class="sidebar-account-hint">{{ 'nav.accountHint' | t }}</p>
+        <a class="button button-primary account-login" routerLink="/login" (click)="closeMenu()">{{ 'nav.signIn' | t }}</a>
       }
     </div>
   </aside>
 
-  <div class="workspace" [class.workspace-home]="section() === 'Главная'">
+  <div class="workspace" [class.workspace-home]="section() === 'home'">
     <header class="topbar">
       <div class="topbar-left">
-        <button class="mobile-menu" type="button" aria-label="Открыть меню" [attr.aria-expanded]="menuOpen()" (click)="openMenu()">
+        <button class="mobile-menu" type="button" [attr.aria-label]="'a11y.openMenu' | t" [attr.aria-expanded]="menuOpen()" (click)="openMenu()">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
         </button>
-        <span class="topbar-title">{{ section() }}</span>
+        <span class="topbar-title">{{ sectionTitleKey() | t }}</span>
       </div>
-      @if (auth.user(); as user) {
-        <span class="topbar-role-pill">{{ roleLabels[user.role] }}</span>
-      }
+      <div class="topbar-right">
+        <app-language-switcher />
+        @if (auth.user(); as user) {
+          <span class="topbar-role-pill">{{ i18n.roleLabel(user.role) }}</span>
+        }
+      </div>
     </header>
 
     <main class="main-content">
@@ -103,7 +106,7 @@
 </div>
 
 @if (notification.toasts().length) {
-  <div class="toast-stack" aria-label="Уведомления">
+  <div class="toast-stack" [attr.aria-label]="'a11y.notifications' | t">
     @for (item of notification.toasts(); track item.id) {
       <div
         class="toast toast-{{ item.variant }}"
@@ -130,8 +133,8 @@
             }
           }
         </span>
-        <span class="toast-message">{{ item.message }}</span>
-        <button type="button" aria-label="Закрыть уведомление" (click)="notification.dismiss(item.id)">
+        <span class="toast-message">{{ item.key ? (item.key | t:item.params) : item.message }}</span>
+        <button type="button" [attr.aria-label]="'a11y.dismissNotification' | t" (click)="notification.dismiss(item.id)">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>

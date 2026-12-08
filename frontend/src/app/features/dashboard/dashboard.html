@@ -4,14 +4,14 @@
   aria-labelledby="hero-heading">
   <div class="hero-photo-scrim" aria-hidden="true"></div>
   <div class="hero-photo-inner">
-    <span class="hero-page-title">Главная</span>
+    <span class="hero-page-title">{{ 'home.pageLabel' | t }}</span>
 
     <div class="hero-photo-copy">
-      <h1 id="hero-heading">Ремонт и обслуживание техники</h1>
-      <p>Поможем разобраться с неисправностью, проведём диагностику и восстановим работу компьютера, ноутбука или смартфона. Оставьте заявку, и мы свяжемся с вами.</p>
+      <h1 id="hero-heading">{{ 'home.heroTitle' | t }}</h1>
+      <p>{{ 'home.heroSubtitle' | t }}</p>
       <div class="hero-actions">
-        <a class="button button-primary" routerLink="/requests/new">Оставить заявку</a>
-        <a class="button hero-button-ghost" routerLink="/shop">Перейти в магазин</a>
+        <a class="button button-primary" routerLink="/requests/new">{{ 'home.ctaRequest' | t }}</a>
+        <a class="button hero-button-ghost" routerLink="/shop">{{ 'home.ctaShop' | t }}</a>
       </div>
     </div>
   </div>
@@ -20,8 +20,8 @@
 <div class="home-container">
   <section class="book-section" aria-labelledby="services-heading">
     <div class="section-heading">
-      <h2 id="services-heading">Наши услуги</h2>
-      <p>Выберите направление, чтобы посмотреть состав работ и детали обслуживания.</p>
+      <h2 id="services-heading">{{ 'home.servicesHeading' | t }}</h2>
+      <p>{{ 'home.servicesSubtitle' | t }}</p>
     </div>
 
     <div class="open-book">
@@ -53,8 +53,8 @@
               </span>
 
               <span class="book-panel-heading">
-                <span class="book-panel-title">{{ service.title }}</span>
-                <span class="book-panel-summary">{{ service.summary }}</span>
+                <span class="book-panel-title">{{ service.titleKey | t }}</span>
+                <span class="book-panel-summary">{{ service.summaryKey | t }}</span>
               </span>
 
               <span class="book-panel-chevron" aria-hidden="true">
@@ -69,8 +69,8 @@
               [attr.aria-labelledby]="'trigger-' + service.id"
               [attr.aria-hidden]="!isExpanded(service.id)">
               <div class="book-panel-body-inner">
-                <p>{{ service.description }}</p>
-                <div class="book-panel-meta">{{ service.meta }}</div>
+                <p>{{ service.descriptionKey | t }}</p>
+                <div class="book-panel-meta">{{ service.metaKey | t }}</div>
               </div>
             </div>
           </article>
@@ -102,8 +102,8 @@
               </span>
 
               <span class="book-panel-heading">
-                <span class="book-panel-title">{{ service.title }}</span>
-                <span class="book-panel-summary">{{ service.summary }}</span>
+                <span class="book-panel-title">{{ service.titleKey | t }}</span>
+                <span class="book-panel-summary">{{ service.summaryKey | t }}</span>
               </span>
 
               <span class="book-panel-chevron" aria-hidden="true">
@@ -118,8 +118,8 @@
               [attr.aria-labelledby]="'trigger-' + service.id"
               [attr.aria-hidden]="!isExpanded(service.id)">
               <div class="book-panel-body-inner">
-                <p>{{ service.description }}</p>
-                <div class="book-panel-meta">{{ service.meta }}</div>
+                <p>{{ service.descriptionKey | t }}</p>
+                <div class="book-panel-meta">{{ service.metaKey | t }}</div>
               </div>
             </div>
           </article>
@@ -130,14 +130,14 @@
 
   <section class="content-section" aria-labelledby="steps-heading">
     <div class="section-heading">
-      <h2 id="steps-heading">Как это работает</h2>
-      <p>От обращения до готовой техники — четыре понятных шага.</p>
+      <h2 id="steps-heading">{{ 'home.stepsHeading' | t }}</h2>
+      <p>{{ 'home.stepsSubtitle' | t }}</p>
     </div>
     <ol class="steps-grid">
-      @for (step of steps; track step; let index = $index) {
+      @for (stepKey of stepKeys; track stepKey; let index = $index) {
         <li>
           <span>{{ index + 1 }}</span>
-          <p>{{ step }}</p>
+          <p>{{ stepKey | t }}</p>
         </li>
       }
     </ol>
@@ -145,9 +145,9 @@
 
   <section class="shop-callout" aria-labelledby="more-heading">
     <div>
-      <h2 id="more-heading">Техника и комплектующие</h2>
-      <p>В нашем каталоге можно посмотреть новую и восстановленную технику, комплектующие и периферию. Цены в каталоге приведены для демонстрации.</p>
+      <h2 id="more-heading">{{ 'home.calloutHeading' | t }}</h2>
+      <p>{{ 'home.calloutText' | t }}</p>
     </div>
-    <a class="button button-secondary" routerLink="/shop">Смотреть каталог</a>
+    <a class="button button-secondary" routerLink="/shop">{{ 'home.calloutCta' | t }}</a>
   </section>
 </div>

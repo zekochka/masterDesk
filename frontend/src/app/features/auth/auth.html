@@ -1,35 +1,35 @@
 <div class="auth-wrap">
   <div class="auth-card">
-    <nav class="auth-mode-switch" aria-label="Выбор действия">
-      <a routerLink="/login" routerLinkActive="selected" [queryParams]="{ returnUrl: returnUrl }">Вход</a>
-      <a routerLink="/register" routerLinkActive="selected" [queryParams]="{ returnUrl: returnUrl }">Регистрация</a>
+    <nav class="auth-mode-switch" [attr.aria-label]="'auth.modeSwitchAria' | t">
+      <a routerLink="/login" routerLinkActive="selected" [queryParams]="{ returnUrl: returnUrl }">{{ 'auth.tabLogin' | t }}</a>
+      <a routerLink="/register" routerLinkActive="selected" [queryParams]="{ returnUrl: returnUrl }">{{ 'auth.tabRegister' | t }}</a>
     </nav>
 
-    <h1>{{ registration ? 'Создать аккаунт' : 'Вход в MasterDesk' }}</h1>
-    <p>{{ registration ? 'Зарегистрируйтесь, чтобы оставлять заявки и отслеживать ремонт.' : 'Войдите, чтобы управлять своими заявками и профилем.' }}</p>
+    <h1>{{ (registration ? 'auth.registerTitle' : 'auth.loginTitle') | t }}</h1>
+    <p>{{ (registration ? 'auth.registerSubtitle' : 'auth.loginSubtitle') | t }}</p>
 
     <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
       <div class="field">
-        <label for="username">Логин</label>
-        <input id="username" formControlName="username" autocomplete="username" placeholder="Введите логин">
+        <label for="username">{{ 'auth.usernameLabel' | t }}</label>
+        <input id="username" formControlName="username" autocomplete="username" [placeholder]="'auth.usernamePlaceholder' | t">
         @if (form.controls.username.touched && form.controls.username.invalid) {
-          <span class="field-error" role="alert">Введите логин</span>
+          <span class="field-error" role="alert">{{ 'auth.usernameRequired' | t }}</span>
         }
       </div>
 
       <div class="field">
-        <label for="password">Пароль</label>
+        <label for="password">{{ 'auth.passwordLabel' | t }}</label>
         <div class="password-input-wrap">
           <input
             id="password"
             formControlName="password"
             [type]="showPassword() ? 'text' : 'password'"
             [attr.autocomplete]="registration ? 'new-password' : 'current-password'"
-            placeholder="Введите пароль">
+            [placeholder]="'auth.passwordPlaceholder' | t">
           <button
             class="password-toggle-btn"
             type="button"
-            [attr.aria-label]="showPassword() ? 'Скрыть пароль' : 'Показать пароль'"
+            [attr.aria-label]="(showPassword() ? 'auth.hidePassword' : 'auth.showPassword') | t"
             [attr.aria-pressed]="showPassword()"
             (click)="showPassword.set(!showPassword())">
             @if (showPassword()) {
@@ -40,24 +40,24 @@
           </button>
         </div>
         @if (form.controls.password.touched && form.controls.password.invalid) {
-          <span class="field-error" role="alert">{{ registration ? 'Минимум 8 символов' : 'Введите пароль' }}</span>
+          <span class="field-error" role="alert">{{ (registration ? 'auth.passwordMinLength' : 'auth.passwordRequired') | t }}</span>
         }
       </div>
 
       @if (registration) {
         <div class="field">
-          <label for="confirmPassword">Подтверждение пароля</label>
+          <label for="confirmPassword">{{ 'auth.confirmPasswordLabel' | t }}</label>
           <div class="password-input-wrap">
             <input
               id="confirmPassword"
               formControlName="confirmPassword"
               [type]="showConfirmPassword() ? 'text' : 'password'"
               autocomplete="new-password"
-              placeholder="Повторите пароль">
+              [placeholder]="'auth.confirmPasswordPlaceholder' | t">
             <button
               class="password-toggle-btn"
               type="button"
-              [attr.aria-label]="showConfirmPassword() ? 'Скрыть подтверждение пароля' : 'Показать подтверждение пароля'"
+              [attr.aria-label]="(showConfirmPassword() ? 'auth.hideConfirmPassword' : 'auth.showConfirmPassword') | t"
               [attr.aria-pressed]="showConfirmPassword()"
               (click)="showConfirmPassword.set(!showConfirmPassword())">
               @if (showConfirmPassword()) {
@@ -75,10 +75,10 @@
       }
 
       <button class="button button-primary auth-submit" type="submit" [disabled]="saving()">
-        {{ saving() ? 'Подождите…' : registration ? 'Зарегистрироваться' : 'Войти' }}
+        {{ (saving() ? 'common.pleaseWait' : registration ? 'auth.submitRegister' : 'auth.submitLogin') | t }}
       </button>
     </form>
 
-    <p class="demo-note">Демонстрационный режим: токен хранится в sessionStorage до закрытия вкладки. Для production требуется более защищённое хранение сессии.</p>
+    <p class="demo-note">{{ 'auth.demoNote' | t }}</p>
   </div>
 </div>

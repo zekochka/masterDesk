@@ -1,12 +1,1 @@
-{
-  "Version": 1,
-  "Hash": "jX5L+3TTusEB7QjWsGERD3f+Ar5cvyduNfUflbERkJo=",
-  "Source": "MasterDesk.Api",
-  "BasePath": "_content/MasterDesk.Api",
-  "Mode": "Default",
-  "ManifestType": "Build",
-  "ReferencedProjectsConfiguration": [],
-  "DiscoveryPatterns": [],
-  "Assets": [],
-  "Endpoints": []
-}
+{"Version":1,"Hash":"lCmiUsWv6c4m6+fx4zqqcNW2BpZrs3SMErsYiTKVSzM=","Source":"MasterDesk.Api","BasePath":"/","Mode":"Root","ManifestType":"Build","ReferencedProjectsConfiguration":[],"DiscoveryPatterns":[],"Assets":[],"Endpoints":[]}

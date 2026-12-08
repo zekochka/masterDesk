@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { I18nService } from '../../core/i18n/i18n.service';
 import { AuthService } from '../../services/auth.service';
 import { RepairRequestService } from '../../services/repair-request.service';
 import { NotificationService } from '../../shared/notification.service';
@@ -57,5 +58,38 @@ describe('OrderFormPage', () => {
     });
     expect(success).toHaveBeenCalledWith('Заявка отправлена');
     expect(router.navigateByUrl).toHaveBeenCalledWith('/requests/my');
+  });
+
+  it('displays localized device labels in EN/KK while keeping canonical deviceType values in API payload', async () => {
+    const i18n = TestBed.inject(I18nService);
+    const fixture = TestBed.createComponent(OrderFormPage);
+    fixture.detectChanges();
+
+    i18n.setLang('en');
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.textContent).toContain('Laptop');
+    expect(el.textContent).toContain('Desktop PC');
+
+    fixture.componentInstance.selectDeviceType('Компьютер');
+    fixture.componentInstance.form.patchValue({
+      brandModel: 'HP ProDesk',
+      problem: 'No video output',
+      phone: '+7 700 123 45 67',
+      comment: '',
+    });
+
+    await fixture.componentInstance.submit();
+
+    expect(create).toHaveBeenCalledWith({
+      deviceType: 'Компьютер',
+      brandModel: 'HP ProDesk',
+      description: 'No video output',
+      contactPhone: '+7 700 123 45 67',
+      comment: '',
+    });
+    expect(success).toHaveBeenCalledWith('Request submitted');
+
+    i18n.setLang('ru');
   });
 });
